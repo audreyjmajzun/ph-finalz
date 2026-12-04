@@ -225,12 +225,16 @@ body.themed h1,body.themed .brand{font-family:var(--tfont,"Space Grotesk"),"Spac
 .sugg{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:14px}.sugg .sb{display:flex;gap:6px;flex:none}.sugg .chip{font-size:13px;min-height:34px;padding:4px 10px}
 .kp{margin:4px 0;font-size:15px}
 .memlist{list-style:none;padding:0}.memlist li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-left:3px solid #eab308;border-radius:10px;margin:6px 0;background:var(--card)}.memlist li span{flex:1}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+table.mini{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}table.mini th,table.mini td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.mini th{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rdbig{margin:12px 0}.rdbig p{margin:4px 0 0}
+.rdnotes{margin-top:18px}.rdnotes textarea{width:100%;min-height:220px;font:15px/1.5 Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
 
 </style></head><body>
 <header><div class="top"><div class="brand"><i>PH</i>PH finals prep</div><div class="topr"><div id="count"></div><button id="themeBtn" class="themebtn" aria-label="Themes" title="Themes">🎨</button></div></div>
 <nav class="tabs" aria-label="Sections"><button data-v="daily">Daily</button><button data-v="learn">Learn</button><button data-v="practice">Practice</button><button data-v="cards">Flashcards</button><button data-v="card">Note card</button><button data-v="progress">Progress</button></nav></header>
 <main id="main"></main>
-<footer class="band muted">Built from the PH45 Fall 2026 final exam study guide and Lectures 11–19. PH50 content is built from your 16 FMPH 50 lecture decks and syllabus. Progress is saved in this browser on this device.</footer>
+<footer class="band muted">Built from the PH45 Fall 2026 final exam study guide, Lectures 11–19 and the required textbook chapters (28–31, 35, 37). PH50 content is built from your 16 FMPH 50 lecture decks and syllabus. Progress is saved in this browser on this device.</footer>
 <script>
 /* ================= COURSE DATA =================
    Scaffolding built from the PH45 Fall 2026 Final Exam Study Guide.
@@ -1271,6 +1275,356 @@ const SHEET_SUGGEST=[
 'Falls 1 in 4 (65+) · >95% hip fx · STEADI · ADL vs IADL · dementia 70% family cost'
 ];
 
+/* ================= PH45 REQUIRED READING =================
+   Introduction to Health Research Methods, Step 4 (Analyzing Data) + Step 5 chapters.
+   Chapter ↔ lecture pairing from the syllabus schedule (Weeks 6–10).
+   Notes are condensed in Claude's words, section by section. */
+const READ45=[
+{ch:29,n:'Descriptive Statistics',lec:'Lecture 12 · Nov 3 · Descriptive Statistics',pages:'31 pages',ts:['vtyp','cent','vari','norm','grph','ci'],
+ big:'Pick the right summary for each variable type: mean ± SD for normal numeric data, median + IQR for skewed or ordinal data, proportions for categorical data. A CI tells you where the source-population value probably is.',
+ sec:[
+ ['29.1 Analytic plan by study approach',`<ul><li><b>Biostatistics</b>: analyzing data and interpreting results to solve health/biology problems. Goal: the <b>simplest statistics</b> that make the results clear.</li>
+ <li>Every analysis starts by <b>describing the study population</b>.</li>
+ <li><b>Univariate</b> = one variable at a time (counts, proportions, averages). Often enough for studies with no comparison group (case series, cross-sectional).</li>
+ <li><b>Bivariable</b> = association between two variables (rate ratios, odds ratios, comparative tests). Needed whenever groups are compared: a cohort compares incidence in exposed vs unexposed; a case–control compares odds of exposure in cases vs controls.</li>
+ <li><b>Multivariable</b> = three or more variables (e.g. multiple regression). Use only when the question needs it and you know how to interpret it.</li></ul>
+ <div class="key">Matches your class's Table 1 (univariate) → Table 2 (bivariate) → Table 3 (multivariable).</div>`],
+ ['29.2 Types of variables',`<p>A <b>variable</b> is a characteristic that can take more than one value across people. In a data table: <b>rows = participants, columns = variables</b>.</p>
+ <ul><li><b>Ratio</b>: numeric, and <b>0 means none</b> of the thing, so ratios make sense (6 ft is twice 3 ft). Height, weight, blood pressure.</li>
+ <li><b>Interval</b>: numeric, but <b>0 is not "none"</b> (0 °C still has heat), so 40° is not "twice as hot" as 20°.</li>
+ <li><b>Ordinal / ranked</b>: ordered categories; the numbers only show order (agree = 3, neutral = 2, disagree = 1, or any other ordered coding). Education level, never → always scales.</li>
+ <li><b>Nominal / categorical</b>: no inherent order (blood type, favorite sport, employment sector).
+  <ul><li><b>Dichotomous</b>: categorical with only 2 answers.</li><li><b>Binomial</b>: a dichotomous variable coded <b>0/1</b> (yes = 1, no = 0).</li></ul></li></ul>
+ <p>Ratio and interval variables are also either <b>continuous</b> (any value in a range: height 68.75 in) or <b>discrete</b> (counts with gaps: 2 chickens, never 2½).</p>`],
+ ['29.3 Measures of central tendency',`<ul><li><b>Mean</b>: add all values ÷ number of people with a value.</li><li><b>Median</b>: middle value after sorting; half above, half below.</li><li><b>Mode</b>: most frequent value.</li></ul>
+ <table class="mini"><tr><th>Variable type</th><th>Can report</th></tr><tr><td>Ratio / interval</td><td>mean, median, mode</td></tr><tr><td>Ordinal</td><td>median, mode</td></tr><tr><td>Categorical</td><td>mode only</td></tr></table>`],
+ ['29.4 Range and quartiles',`<ul><li><b>Variability</b> (spread, dispersion): how far values sit from the average. A mean of 50 could be everyone aged 50 or ages 18–104, so you always need a spread measure.</li>
+ <li><b>Minimum</b>, <b>maximum</b>; <b>range</b> = max − min (104 − 18 = 86 years).</li>
+ <li><b>Quartiles</b>: 3 cut points splitting the data into 4 equal parts. <b>IQR</b> = the middle 50% (25th → 75th percentile).</li>
+ <li>Same idea: <b>tertiles</b> (3 parts), <b>quintiles</b> (5), <b>deciles</b> (10).</li></ul>`],
+ ['29.5 Displaying distributions',`<ul><li><b>Histogram</b> (ratio/interval): x = values, y = counts. Bars <b>equal width, no gaps</b> (except where a value has 0 count). Both axes are number lines.</li>
+ <li><b>Boxplot</b> (box-and-whisker): median, IQR and outliers. Works for numeric <b>and ordinal</b> data; great for <b>skewed</b> data. Skew shows as one whisker much longer than the other.</li>
+ <li><b>Bar chart</b> (categorical): one axis is categories (any order), the other counts; usually <b>spaces between bars</b>; vertical or horizontal.</li>
+ <li><b>Pie chart</b>: parts of one clearly defined whole. Each person in <b>exactly one</b> slice, slices sum to <b>100%</b>. Bad for many categories; <b>impossible</b> for "select all that apply" questions.</li></ul>
+ <div class="key">No histogram or boxplot for categorical data: use a bar chart.</div>`],
+ ['29.6 Normal curves, variance, SD',`<ul><li><b>Normal (Gaussian)</b>: bell-shaped, one peak in the middle.</li>
+ <li><b>Kurtosis</b> = how peaked: <b>mesokurtic</b> (typical bell), <b>leptokurtic</b> (very peaked), <b>platykurtic</b> (flat).</li>
+ <li><b>Skewness</b> = asymmetry. Tail longer to the <b>left = left-skewed</b>; tail longer to the <b>right = right-skewed</b>.</li>
+ <li>Other shapes: <b>bimodal</b> (two peaks), <b>uniform</b> (flat/rectangular).</li>
+ <li><b>Variance</b>: average of squared distances from the mean. <b>SD</b> = √variance. <b>Standard error of the mean</b> adjusts for sample size (SD ÷ √n), so it shrinks as n grows.</li>
+ <li>Normal data: <b>68%</b> within 1 SD, <b>95%</b> within 2 SD, <b>&gt;99%</b> within 3 SD. Small SD = values bunched near the mean.</li>
+ <li><b>z score</b> = how many SDs a person is from the mean (mean → 0; 1 SD above → 1; 2 SD below → −2).</li>
+ <li><b>Percentile</b> = % of observations below a value. z = 0 → 50th; z = −1 → 16th; z = 1 → 84th; z = −2 → ~2nd; z = 2 → ~98th. IQR runs from the 25th to the 75th percentile.</li></ul>
+ <p class="muted">📖 The book divides the variance by n. R's <code>var()</code>/<code>sd()</code> (and most classes) divide by n − 1 for a sample; for the exam, the idea (spread around the mean) is what matters.</p>`],
+ ['29.7 Reporting descriptive statistics',`<table class="mini"><tr><th>Variable</th><th>Report</th></tr><tr><td>Ratio/interval, ~normal</td><td><b>mean and SD</b></td></tr><tr><td>Ordinal, or numeric but skewed</td><td><b>median and IQR</b></td></tr><tr><td>Categorical</td><td><b>proportions (%)</b></td></tr></table>
+ <div class="key">This is exactly the Table 1 rule from lecture.</div>`],
+ ['29.8 Confidence intervals',`<ul><li>A CI estimates the value in the <b>source population</b> from the study sample. Mean age 30 (95% CI 26–34) → "we are 95% confident the source-population mean age is between 26 and 34."</li>
+ <li>Proportion 9.0% (7.3–10.7) → 95% confident the source-population prevalence is 7.3%–10.7%.</li>
+ <li><b>Bigger sample → narrower CI.</b> If you studied the whole population, no CI is needed.</li>
+ <li>95% CI ↔ <b>α = 0.05</b>: about 5% of 95% CIs miss the true value.</li>
+ <li><b>99% CI (α = 0.01)</b>: wider, more likely to capture the truth, <i>harder</i> to call significant. <b>90% CI (α = 0.10)</b>: narrower, <i>easier</i> to call significant, less likely to capture the truth.</li></ul>`],
+ ['29.9 Statistical honesty',`<ul><li>Three serious kinds of misconduct: <b>fabrication</b> (making up data), <b>falsification</b> (misrepresenting results: altering extreme values, manipulating images, overstating methods), <b>plagiarism</b> (using others' ideas, words or images without credit).</li>
+ <li>Don't run many tests hoping one is significant: <b>pick the correct test</b> for the question and variable types.</li>
+ <li>Don't choose category cutoffs because they give significance; use <b>quartiles or preselected</b> cutoffs.</li>
+ <li><b>Outlier</b>: far outside the expected range. Remove only with a valid reason (an 80-lb <i>newborn</i> is an error; an 80-lb <i>adult</i> is possible and must stay). Check the original record first.</li></ul>`],
+ ['29.10 Statistical consultants',`<ul><li>Consult a statistician <b>during study design</b> (sampling, sample size, questionnaire, analysis plan); waiting raises the risk of unfixable flaws.</li>
+ <li>Experts in elaborate methods should be invited early as collaborators/coauthors. Authorship depends on contribution, not payment.</li>
+ <li>Students: many programs require you to run your own analyses; unauthorized help is an academic-integrity violation.</li></ul>`]],
+ qs:[
+ {t:'vtyp',q:'Temperature in °F is which type of variable?',o:['Interval','Ratio','Ordinal','Nominal'],ex:'Numeric, but 0 °F does not mean "no heat", so ratios aren\'t meaningful → interval.',w:['','Ratio needs a true zero (like weight).','The numbers mean more than order.','It has numeric meaning.']},
+ {t:'vtyp',q:'Blood type (A, B, AB, O) is:',o:['Nominal (categorical)','Ordinal','Interval','Discrete ratio'],ex:'Categories with no inherent order → nominal.',w:['','There is no natural order to blood types.','Not numeric.','Not a count.']},
+ {t:'vtyp',q:'A dichotomous variable coded 0 = no, 1 = yes is called:',o:['Binomial','Ordinal','Continuous','Interval'],ex:'The book calls a 0/1-coded dichotomous variable binomial.',w:['','Two categories with no rank.','0/1 is not a continuous scale.','Not a numeric scale.']},
+ {t:'cent',q:'For an ordinal variable (strongly disagree → strongly agree), which averages can you report?',o:['Median or mode','Mean only','Mean, median or mode','Mode only'],ex:'Ordinal → median or mode. The mean needs ratio/interval data; categorical gets the mode only.',w:['','The gaps between ranks aren\'t equal, so a mean isn\'t meaningful.','The mean needs ratio/interval data.','Mode only is for nominal variables.']},
+ {t:'grph',q:'Which display can NOT be used for a "select all that apply" question?',o:['Pie chart','Bar chart','Table of counts','Horizontal bar chart'],ex:'In a pie chart each person must be in exactly one slice (slices sum to 100%).',w:['','Bar charts can show overlapping categories.','A table can list any counts.','Still a bar chart.']},
+ {t:'grph',q:'A boxplot\'s right whisker is much longer than its left. The distribution is:',o:['Right-skewed','Left-skewed','Leptokurtic','Uniform'],ex:'Tail extends farther right → right-skewed.',w:['','Left skew has the long tail on the left.','Kurtosis is about peakedness, not asymmetry.','Uniform is flat, not lopsided.']},
+ {t:'norm',q:'A very peaked bell-shaped distribution is called:',o:['Leptokurtic','Platykurtic','Mesokurtic','Bimodal'],ex:'Lepto = peaked; platy = flat; meso = typical bell.',w:['','Platykurtic is flat.','Mesokurtic is a typical bell.','Bimodal has two peaks.']},
+ {t:'norm',q:'A person with z = 1 is at about which percentile?',o:['84th','68th','95th','16th'],ex:'z = 1 → 84th percentile (50% + 34%). z = −1 → 16th.',w:['','68% lies between z = −1 and z = 1.','z = 2 is about the 98th.','That\'s z = −1.']},
+ {t:'cent',q:'Which pair should you report for a numeric variable that is strongly skewed?',o:['Median and IQR','Mean and SD','Mode and range','Proportion and CI'],ex:'Skewed or ordinal → median + IQR; normal → mean + SD.',w:['','Mean and SD are pulled by the long tail.','Not the standard pair.','Proportions are for categorical variables.']},
+ {t:'ci',q:'Compared with a 95% CI from the same data, a 90% CI is:',o:['Narrower and more likely to be "significant"','Wider and more likely to capture the true value','Identical','Wider and harder to call significant'],ex:'90% CI (α = 0.10): narrower → easier to call significant, but less likely to contain the true value.',w:['','That describes a 99% CI.','Changing the confidence level changes the width.','That describes a 99% CI.']},
+ {t:'ci',q:'Two studies estimate the same prevalence; one has 10× more participants. Its CI will be:',o:['Narrower','Wider','The same width','Always non-significant'],ex:'Larger sample → narrower CI (more precision).',w:['','More data means more precision.','Width depends on n.','Significance isn\'t determined by n alone.']},
+ {t:'clean',q:'An adult in your data weighs 80 lb. What should you do?',o:['Check the record, and keep it if it\'s accurate','Delete it as an outlier','Replace it with the mean','Recode it as missing'],ex:'An 80-lb adult is possible, so it stays (check the original first). An 80-lb newborn would be an error.',w:['','Outliers can\'t be dropped without a valid reason.','That\'s falsification.','Only impossible values are excluded.']}]},
+
+{ch:28,n:'Data Management',lec:'Lecture 13 · Nov 5 · Univariate Analysis and Table 1',pages:'16 pages',ts:['clean','rfun','proc'],
+ big:'Build a codebook first, enter data carefully, clean it against the codebook, recode into NEW variables, and keep identifying information in a separate locked file.',
+ sec:[
+ ['28.1 Data management',`<p>All the record keeping before, during and after a study: chart extraction, survey responses, clinical results, articles screened for a review. Data managers protect <b>confidentiality</b> and <b>data integrity</b>. Entered data almost always need <b>cleaning</b> before analysis.</p>`],
+ ['28.2 Codebooks',`<p>A <b>codebook</b> describes every variable and how it is entered. Make it <b>before data entry</b>. For each variable it lists:</p>
+ <ul><li>the <b>variable name</b> (short, capitals/numbers, not starting with a symbol)</li><li>the <b>variable type</b></li><li>the exact <b>question wording</b></li><li>the <b>response options</b></li><li>how answers are <b>entered/coded</b></li><li>how <b>missing</b> answers are handled (blank, a code like 9 or 999, or "MISSING")</li></ul>
+ <p>It also records decisions about problems (two boxes ticked, illegible handwriting), so later entries are handled consistently.</p>
+ <div class="key">Missing codes must be removed before analysis: if missing age = 999 stays in, the mean age is too high and the SD huge.</div>`],
+ ['28.3 Data entry',`<ul><li><b>Spreadsheet</b> (Excel, Google Sheets): cells in rows × columns. Variable names in row 1, one variable per column, one person per row. Quick to set up, but easy to type inconsistent codes or overwrite rows → needs lots of cleaning.</li>
+ <li><b>Database</b> (Access): records in linked tables. Can restrict allowed values, force required fields, auto-skip irrelevant ones; usually better security and sharing.</li>
+ <li><b>Double-entry</b>: two independent entries of the same data, compared by ID; discrepancies resolved from the original form (age 32 vs 42 → check the paper). For paper surveys, double-enter at least ~10%; if agreement isn't very high, double-enter everything. Not needed for online surveys or scanned bubble sheets.</li></ul>`],
+ ['28.4 Data cleaning',`<ul><li>Fix typos and inconsistencies (extra spaces, lowercase vs capitals) so entries follow the codebook.</li>
+ <li>Some fixes are safe ("m" → "M" for SEX); others need the original form (don't assume "R" meant "N").</li>
+ <li>Check missing values against the original forms.</li>
+ <li><b>Impossible values</b>: age 192 → check the form; if it really says 192 (or there's no paper trail), exclude it. Age 102 is possible: keep it, but verify.</li>
+ <li>Remove <b>duplicate</b> entries and make sure <b>every</b> participant's data are in the file.</li></ul>`],
+ ['28.5 Data recoding',`<ul><li><b>Derived variable</b>: a new variable made from existing ones. <b>Recoding</b>: assigning its values.</li>
+ <li>Categorical from numeric: AGE → ADULT (0 if &lt; 18, 1 if ≥ 18, missing stays missing).</li>
+ <li>Calculated: BMI from height and weight; days between two dates.</li>
+ <li>Easiest to create derived variables <b>before</b> analysis.</li></ul>
+ <div class="key">Two rules: <b>back up</b> the file before recoding, and <b>never recode into the same variable</b>. Always make a new one, so you can compare the original and derived values.</div>
+ <p class="muted">In R this is your <code>mutate()</code> + <code>case_when()</code>/<code>ifelse()</code> step, creating a new column.</p>`],
+ ['28.6 Statistical software',`<p>R, SAS, SPSS, Stata, Epi Info, MATLAB, Python… All run the common descriptive and comparative stats and linear/logistic regression, and give the <b>same results</b> (same equations). The choice is mostly preference: ease of use (point-and-click vs code), graphics, cost (<b>R is open-source</b>), and any specialized functions you need.</p>`],
+ ['28.7 Data security',`<ul><li>Researchers are legally and ethically required to keep identifiable data confidential, especially <b>PHI</b> (protected health information: health history/status that must legally stay confidential).</li>
+ <li>Lock paper records (including signed consent forms) in a secure room; destroy identifiers once no longer needed, with ethics-committee approval.</li>
+ <li><b>No names or ID numbers in the analysis file.</b> If records must be linked (e.g. follow-up visits), keep <b>two files linked by a study ID</b>: one with names/contacts, one with study data, stored separately.</li>
+ <li>Password-protect sensitive files, limit access to essential staff, and consult IT before data collection.</li></ul>`]],
+ qs:[
+ {t:'clean',q:'Which document should be written BEFORE data entry and lists each variable\'s name, type, question wording, codes and missing-data handling?',o:['Codebook','Data dictionary of results','Consent form','Analytic plan'],ex:'The codebook guides entry and records coding decisions.',w:['','Not a book term; results come later.','Consent is about participants agreeing.','The analytic plan describes the statistics.']},
+ {t:'clean',q:'Missing ages were entered as 999 and left in the file. What happens to the mean age and SD?',o:['Both become artificially large','Both shrink','Only the median changes','Nothing: software ignores 999'],ex:'999s inflate the mean and widen the SD; remove missing codes before analysis.',w:['','Huge values raise both.','The mean is the one most affected.','Software treats 999 as a real number unless told otherwise.']},
+ {t:'clean',q:'You want a variable ADULT (0/1) from AGE. Best practice?',o:['Create a new variable and keep AGE','Overwrite AGE with 0/1','Delete AGE after recoding','Recode AGE by hand in the original file'],ex:'Never recode into the same variable; keep both so you can check the coding.',w:['','You\'d lose the original values.','You lose the ability to check.','Back up and code into a new variable instead.']},
+ {t:'clean',q:'Double-entry of paper surveys means:',o:['Two separate entries of the same forms, compared for disagreements','Entering every answer twice in the same row','Asking participants each question twice','Saving the file in two formats'],ex:'Two independent files, matched by ID; discordant entries are checked against the original forms.',w:['','That creates duplicates.','That\'s test–retest, not data entry.','That\'s a backup.']},
+ {t:'clean',q:'A participant\'s recorded age is 192 and the paper form also says 192. You should:',o:['Exclude the value from analysis','Change it to 92','Keep it; outliers must stay','Change it to the median'],ex:'Clearly impossible → exclude. (102 would be possible → keep and verify.)',w:['','Guessing a correction is falsification.','Impossible values aren\'t real outliers.','Imputing the median without a method is not appropriate.']},
+ {t:'proc',q:'To protect confidentiality in a cohort study that needs to link follow-up visits, you should:',o:['Keep names in a separate file linked by a study ID','Put names in the analysis file for convenience','Use participants\' Social Security numbers as IDs','Email the data file to the whole team'],ex:'Two files linked by a unique study ID, stored separately and password-protected.',w:['','Identifiers shouldn\'t sit with study data.','That\'s identifying information.','Access should be limited to essential staff.']},
+ {t:'rfun',q:'The book says results from R, SAS, SPSS and Stata are:',o:['Identical or nearly identical, because they use the same equations','Always different','Only valid in SAS','Valid only with point-and-click software'],ex:'The choice is mainly preference, cost (R is free) and features.',w:['','Same equations, same results.','No single valid program.','Coding programs are just as valid.']}]},
+
+{ch:30,n:'Comparative Statistics',lec:'Lecture 14 · Nov 10 · Comparing Groups',pages:'39 pages',ts:['hyp','test','ci','or'],
+ big:'Tests test for DIFFERENCE. p < α (0.05) → reject H₀. For an OR or RR, a 95% CI that excludes 1 ↔ p < .05. Choose the test from the variable types and whether groups are independent or paired.',
+ sec:[
+ ['30.1 Comparative analysis by study approach',`<table class="mini"><tr><th>Design</th><th>First</th><th>Key analysis</th></tr>
+ <tr><td>Case–control</td><td>Show cases and controls are similar except disease</td><td><b>Odds ratios</b>: different exposure histories?</td></tr>
+ <tr><td>Cohort</td><td>Show exposed and unexposed are similar except exposure</td><td><b>Rate ratios</b>: different incidence?</td></tr>
+ <tr><td>Experimental</td><td>Show intervention and control groups are similar</td><td>Efficacy tests: different outcomes?</td></tr></table>
+ <ul><li><b>Parameter</b> = a true number for the whole population (μ, σ). <b>Statistic</b> = the number measured in a sample (x̄, s).</li>
+ <li><b>Inferential statistics</b> use sample statistics to make evidence-based guesses about population parameters. Comparative tests are inferential.</li></ul>`],
+ ['30.2 Hypotheses',`<ul><li>Tests ask about <b>difference</b>, not sameness: are the means / proportions / distributions different?</li>
+ <li><b>Null hypothesis (H₀)</b>: there is <b>no</b> difference. A <b>null result</b> = no significant difference.</li>
+ <li><b>Alternative (Hₐ)</b>: there <b>is</b> a difference.</li></ul>
+ <p>Example: H₀ "no difference in mean age between cases and controls"; Hₐ "there is a difference."</p>`],
+ ['30.3 Rejecting the null',`<ul><li>Two possible decisions: <b>reject H₀</b> (the values are different) or <b>fail to reject H₀</b> (no evidence they're different).</li>
+ <li>Failing to reject is <b>never proof they're the same</b>.</li>
+ <li><b>Chance</b>: samples from the same population still differ a bit. By convention, the most extreme <b>5%</b> of results expected by chance count as "extreme," so 5% of samples will look extreme just by chance.</li>
+ <li>A test asks: is the observed difference so big that it would be among the most extreme 5% if both groups came from populations with the same value?</li></ul>`],
+ ['30.4 Interpreting p values',`<ul><li><b>p value</b>: probability of a result at least this extreme <b>if H₀ were true</b>. Very small p = very unlikely to be chance.</li>
+ <li><b>α (significance level)</b>: the cutoff; standard <b>0.05</b> (sometimes 0.01). <b>p &lt; α → statistically significant → reject H₀.</b> p ≥ α → fail to reject.</li>
+ <li><b>Type 1 error</b>: concluding there's a difference when H₀ is true (a false positive). Happens α of the time: 5% at α = 0.05. α = 0.01 lowers that risk but makes rejecting harder; α = 0.10 raises it (1 in 10).</li>
+ <li><b>Two-sided</b> p (Hₐ just "different") is the usual one. <b>One-sided</b> p is used when Hₐ states a direction ("cases have a higher mean").</li></ul>`],
+ ['30.5 Measures of association',`<ul><li>Common ones: <b>correlation</b> (aggregate studies), <b>odds ratio (OR)</b> (case–control), <b>rate ratio (RR)</b> (cohort).</li>
+ <li>OR/RR come from <b>2×2 tables</b>, so both variables must be binary first (recode to 1/0). Choose cutoffs for scientific or social reasons (agree vs disagree; age 18), not to get significance.</li>
+ <li>Always state the <b>reference group</b> (males vs females [ref]). A 3-level variable (never/former/current smoker) gets two 2×2 tables, each compared with the reference (never).</li>
+ <li>If the 95% CI for an OR <b>contains 1</b> → no significant difference.</li></ul>`],
+ ['30.6 Interpreting confidence intervals',`<ul><li>A CI shows <b>significance</b> and <b>precision</b> (how well the estimate pins down the true value).</li>
+ <li>For OR/RR: a 95% CI <b>entirely above or below 1 ↔ p &lt; .05</b>; <b>overlapping 1 ↔ p &gt; .05</b>.</li>
+ <li>OR 1.7 (0.6, 5.3) → includes 1 → no association. RR 1.6 (1.1, 2.4) → above 1 → exposure linked to higher risk.</li>
+ <li>Same RR = 3.0: n = 200 gives (1.6, 5.8); n = 1000 gives (2.2, 4.0). Both significant, but the bigger study is <b>more precise</b>.</li>
+ <li>90% CI ↔ α = 0.10 (narrower, more often "significant"); 99% CI ↔ α = 0.01 (wider).</li></ul>`],
+ ['30.7 Selecting an appropriate test',`<ol><li>Pick the variables and state the goal (compare mean age by sex; blood type by case status; chocolate frequency by age group; HDL vs heart rate).</li>
+ <li>Identify each variable's <b>type</b>.</li>
+ <li>Check the test's <b>assumptions</b>: normal distribution? linear relationship? <b>independent groups</b> (no one in both)?</li></ol>`],
+ ['30.8 Parametric vs nonparametric',`<ul><li><b>Parametric</b>: assumes a distribution (usually ~normal) and often <b>equal variances</b>. Used for normal-ish ratio/interval data. <b>More powerful</b> → preferred when the assumptions fit.</li>
+ <li><b>Nonparametric</b>: no distribution assumptions. Used for <b>ordinal</b> data, <b>categorical</b> data, and <b>non-normal</b> numeric data.</li></ul>`],
+ ['30.9 Comparing a statistic to a set value',`<ul><li><b>One-sample t test</b>: a mean vs a chosen value (is the sample's mean age different from the university's 21?).</li>
+ <li><b>Binomial test</b>: a proportion (binomial variable) vs a chosen value.</li>
+ <li><b>Chi-square goodness-of-fit</b>: nominal proportions vs chosen values.</li></ul>
+ <p>If 21 falls inside the sample's 95% CI → p &gt; .05 → fail to reject (sample looks representative). Outside → p &lt; .05 → different.</p>`],
+ ['30.10 Comparing independent groups',`<p><b>Independent</b> = nobody belongs to more than one group.</p>
+ <table class="mini"><tr><th>Outcome variable</th><th>2 independent groups</th><th>3+ groups</th></tr>
+ <tr><td>Ratio/interval (normal)</td><td><b>Independent-samples (two-sample) t test</b> (means)</td><td><b>One-way ANOVA</b> (F test)</td></tr>
+ <tr><td>Ordinal / skewed</td><td><b>Mann-Whitney U</b> = Wilcoxon rank-sum (medians)</td><td><b>Kruskal-Wallis H</b></td></tr>
+ <tr><td>Binomial</td><td><b>Fisher's exact</b></td><td>chi-square</td></tr>
+ <tr><td>Nominal</td><td colspan="2"><b>Chi-square (χ²) test of independence</b> (Yates correction for small samples)</td></tr></table>
+ <ul><li><b>Test statistic</b>: computed from the data (t for t tests, F for ANOVA). <b>Degrees of freedom (df)</b>: values free to vary in that calculation.</li>
+ <li>Keep a detailed working table for yourself; publish a simpler one and name the tests in the text.</li></ul>`],
+ ['30.11 Comparing means: ANOVA family',`<ul><li><b>One-way ANOVA</b>: mean of 1 numeric variable across 3+ groups defined by 1 nominal variable.</li>
+ <li><b>Post hoc</b> ("after the event") tests compare pairs after an overall (omnibus) test is significant. <b>Tukey's test</b> checks every pair: 3 groups → 3 pairs; 4 groups → 6 pairs.</li>
+ <li><b>Two-way (factorial) ANOVA</b>: groups defined by 2 nominal variables (sex × smoking status = 6 groups).</li>
+ <li>Assumptions: independent groups, ~normal outcome, no big outliers, <b>equal variances</b> (checked with <b>Levene's test</b>; family vs pediatric practice ages fail it).</li>
+ <li><b>ANCOVA</b> = ANOVA controlling for covariates; <b>MANOVA</b> = several numeric outcomes; <b>MANCOVA</b> = several outcomes + covariates. Variance = spread of one variable; <b>covariance</b> = joint variability of two.</li></ul>`],
+ ['30.12 Correlation',`<table class="mini"><tr><th>Variables</th><th>Measure</th></tr>
+ <tr><td>2 ratio/interval</td><td><b>Pearson's r</b></td></tr><tr><td>2 ordinal</td><td>Spearman's rho (ρ), Kendall's tau (τ)</td></tr><tr><td>2 binomial</td><td>phi (φ)</td></tr><tr><td>2 categorical</td><td>Cramér's V</td></tr>
+ <tr><td>numeric + nominal</td><td>eta (η), η²</td></tr><tr><td>numeric + binomial</td><td>point-biserial r</td></tr><tr><td>ordinal + binomial</td><td>Glass rank-biserial r</td></tr><tr><td>ordinal + nominal</td><td>epsilon squared (ε²)</td></tr></table>
+ <p class="muted">Know Pearson and Spearman well; the rest are mostly recognition.</p>`],
+ ['30.13 Paired data',`<p><b>Paired</b> = the same people measured twice (before/after), or individually matched pairs (siblings).</p>
+ <table class="mini"><tr><th>Variable</th><th>2 time points / pairs</th><th>3+ time points</th></tr>
+ <tr><td>Ratio/interval</td><td><b>Matched-pairs (paired) t test</b></td><td>Repeated-measures ANOVA</td></tr>
+ <tr><td>Ordinal</td><td><b>Wilcoxon signed-rank</b></td><td>Friedman test</td></tr>
+ <tr><td>Binomial/nominal</td><td><b>McNemar's test</b></td><td>Cochran's Q</td></tr></table>
+ <p>Example: a 3-month exercise program. Weight change → paired t test (p &lt; .05: lost weight). "Runs a mile under 10 min" yes/no → McNemar (p &gt; .05: no change).</p>
+ <div class="key">Signed-rank = paired. Rank-sum = independent. Easy to mix up!</div>`]],
+ qs:[
+ {t:'hyp',q:'p = 0.03 with α = 0.05. The correct conclusion is:',o:['Reject H₀: the groups differ significantly','Fail to reject H₀','Accept H₀: the groups are the same','H₀ has a 3% chance of being true'],ex:'p < α → reject H₀. (p is NOT the probability that H₀ is true.)',w:['','That\'s for p ≥ α.','We never "accept" H₀ or prove sameness.','A common misreading of p.']},
+ {t:'hyp',q:'p = 0.21. Which statement is correct?',o:['There is no evidence the groups differ','The groups are proven identical','The difference is large and important','There is a 21% chance of a type 1 error in every test'],ex:'Fail to reject H₀ means no evidence of a difference, never proof of sameness.',w:['','Failing to reject is not proof of sameness.','Not significant.','α, not p, sets the type 1 error rate.']},
+ {t:'hyp',q:'A type 1 error is:',o:['Concluding there is a difference when H₀ is true','Failing to find a real difference','Using the wrong test','Entering data incorrectly'],ex:'False positive. Its probability is α (5% at α = 0.05).',w:['','That\'s a type 2 error.','A different mistake.','Not a statistical error type.']},
+ {t:'ci',q:'OR = 1.7 (95% CI 0.6–5.3). Interpretation?',o:['Not statistically significant: the CI includes 1','Significant: 1.7 > 1','The exposure causes a 70% increase','p < .05'],ex:'A CI overlapping 1 ↔ p > .05 → no significant association.',w:['','The point estimate alone doesn\'t decide significance.','No significance, and an OR is not causal.','CI includes 1 → p > .05.']},
+ {t:'ci',q:'Two cohort studies both find RR = 3.0. Study A (n = 200): CI 1.6–5.8. Study B (n = 1000): CI 2.2–4.0. Which is true?',o:['Both are significant; B is more precise','Only B is significant','Only A is significant','Neither is significant'],ex:'Neither CI includes 1 → both p < .05. The larger study has a narrower CI.',w:['','A\'s CI also excludes 1.','B\'s CI also excludes 1.','Both CIs are above 1.']},
+ {t:'test',q:'Compare mean BMI between smokers and non-smokers (BMI ~normal):',o:['Independent-samples t test','Paired t test','Chi-square test','McNemar\'s test'],ex:'Numeric outcome, 2 independent groups → two-sample t test.',w:['','Paired is for the same people measured twice.','Chi-square is for categorical outcomes.','McNemar is paired binary data.']},
+ {t:'test',q:'Compare Likert satisfaction scores (1–5) between two independent clinics:',o:['Mann-Whitney U (Wilcoxon rank-sum)','Wilcoxon signed-rank','One-sample t test','Pearson correlation'],ex:'Ordinal, 2 independent groups → Mann-Whitney U.',w:['','Signed-rank is for paired data.','That compares one mean with a fixed value.','Correlation relates two variables, not groups.']},
+ {t:'test',q:'The same participants\' blood pressure is measured before and after a program (~normal):',o:['Matched-pairs t test','Independent-samples t test','Fisher\'s exact test','Kruskal-Wallis H'],ex:'Same people twice, numeric → paired t test.',w:['','The groups aren\'t independent.','Fisher\'s is for binomial independent groups.','Kruskal-Wallis is for 3+ independent groups, ordinal.']},
+ {t:'test',q:'Pass/fail on a driving test before vs after a course, in the same people:',o:['McNemar\'s test','Chi-square test of independence','Paired t test','One-way ANOVA'],ex:'Binary outcome, paired → McNemar.',w:['','The groups aren\'t independent.','The outcome isn\'t numeric.','ANOVA compares means across groups.']},
+ {t:'test',q:'Mean age across patients of 3 practices (no shared patients), ages ~normal with equal variances:',o:['One-way ANOVA','Two-sample t test','Repeated-measures ANOVA','Spearman\'s rho'],ex:'Numeric outcome, 3+ independent groups → one-way ANOVA (F test), then Tukey for pairs.',w:['','A t test handles only 2 groups.','That\'s for repeated measures in the same people.','That\'s a correlation.']},
+ {t:'test',q:'After a significant ANOVA across 4 groups, Tukey\'s test compares how many pairs?',o:['6','4','3','12'],ex:'4 groups → AB, AC, AD, BC, BD, CD = 6.',w:['','Count the pairs: 4 × 3 ÷ 2.','That\'s for 3 groups.','Pairs are unordered.']},
+ {t:'test',q:'Parametric tests are preferred (when assumptions are met) because they are:',o:['More statistically powerful','Assumption-free','Only for categorical data','Always one-sided'],ex:'Parametric tests have more power but assume normality / equal variances.',w:['','That describes nonparametric tests.','They\'re for numeric data.','Sidedness is a separate choice.']},
+ {t:'test',q:'Which test checks the equal-variance assumption before ANOVA?',o:['Levene\'s test','Tukey\'s test','Fisher\'s exact test','Kaplan-Meier'],ex:'Levene\'s test: p < .05 means unequal variances → ANOVA not appropriate.',w:['','Tukey is a post hoc pairwise test.','Fisher\'s compares binomial proportions.','That\'s a survival plot.']},
+ {t:'or',q:'Smoking status has 3 levels (never, former, current), with "never" as the reference. How many ORs?',o:['2','3','1','6'],ex:'Former vs never and current vs never: two 2×2 tables.',w:['','The reference doesn\'t get its own OR.','Two comparison groups.','Only comparisons with the reference.']}]},
+
+{ch:31,n:'Regression Analysis',lec:'Lecture 16 · Nov 17 · Confounding and Regression',pages:'34 pages',ts:['reg','or','conf'],
+ big:'Linear regression for a numeric outcome (β = change per 1 unit); logistic for a binary outcome (exp(β) = OR). Confounders → report the adjusted measure; effect modifiers → report stratum-specific measures. Association ≠ causation.',
+ sec:[
+ ['31.1 Regression modeling',`<ul><li>A <b>regression model</b> relates one or more <b>independent (predictor)</b> variables to one <b>dependent (outcome)</b> variable. With several predictors, each one's effect is estimated <b>holding the others constant</b> (controlling).</li>
+ <li><b>Linear</b> regression → outcome is ratio/interval. <b>Logistic</b> → outcome is binomial.</li></ul>
+ <p><b>7 steps:</b> (1) pick one outcome; (2) pick the model type; (3) pick predictors; (4) check assumptions; (5) choose the variable-selection method; (6) check for problems (residual autocorrelation, multicollinearity); (7) interpret and check it fits your theory.</p>
+ <ul><li>Estimation methods: ordinary least squares, generalized least squares, maximum likelihood.</li>
+ <li><b>Parsimony</b>: if two models are equally good, use the simpler one.</li>
+ <li><b>Simultaneous</b> model: all chosen predictors stay in. <b>Stepwise</b>: <b>forward</b> (add the best predictors one at a time until fit stops improving) or <b>backward</b> (remove until fit gets significantly worse).</li>
+ <li><b>Residual</b> = observed − predicted value. <b>Goodness-of-fit</b> tests check how well the model matches real data. Software won't check assumptions for you.</li></ul>`],
+ ['31.2 Simple linear regression',`<ul><li>One numeric predictor, one numeric outcome; shown with a <b>scatterplot</b> and best-fit line.</li>
+ <li><b>OLS</b> finds the line that minimizes the <b>sum of squared residuals (SSR)</b>. (BMI 24 predicted cholesterol 180, observed 195 → residual 15.)</li>
+ <li><b>β (coefficient) = slope</b>: change in the outcome per 1-unit increase in the predictor. <b>Constant = y-intercept.</b> Equation: ŷ = constant + β·x.</li>
+ <li><b>r²</b> (0–1): how much of the outcome's variation the model explains; closer to 1 = better fit.</li></ul>`],
+ ['31.3 Simple logistic regression',`<ul><li>Predicts the probability of a binary outcome (case = 1, control = 0; yes = 1, no = 0). Predictors can be numeric or numerically coded categories.</li>
+ <li>p = probability of the outcome; odds = p/(1 − p); the model's outcome is the <b>logit</b> = ln(p/(1 − p)), the log-odds. (Probit models use a different link.)</li>
+ <li>Fitted by <b>maximum likelihood estimation (MLE)</b>.</li>
+ <li>β = difference in log-odds. <b>OR = e<sup>β</sup> = exp(β)</b>: change in the odds of the outcome per 1-unit increase in the predictor.</li>
+ <li>Example: sex (female = 0, male = 1), β = 0.644 → OR = exp(0.644) = <b>1.90</b>, 95% CI (1.28, 2.84) excludes 1 → significant: males have 1.90 times the odds of being a case.</li>
+ <li>CI = exp(β ± 1.96 × SE). Fit checks: likelihood-ratio test, Wald statistic, Hosmer–Lemeshow test.</li></ul>
+ <p class="muted">📖 The book calls exp(β) the "inverse" of the coefficient; it's really the exponential (the inverse of the log).</p>`],
+ ['31.4 Dummy variables',`<ul><li>Predictors must be numeric. A nominal variable with <b>n categories → n − 1 dummy (0/1) variables</b>; the left-out category is the reference.</li>
+ <li>4 categories → 3 dummies; 9 → 8.</li>
+ <li>Numeric variables can also be cut into categories and dummy-coded to get an OR for each level.</li></ul>
+ <p class="muted">R does this automatically for factor variables; the first level is the reference.</p>`],
+ ['31.5 Confounding and effect modification',`<ul><li><b>Third variable</b>: linked to both exposure and outcome but <b>not on the causal pathway</b>; can make associations look stronger or weaker.</li>
+ <li><b>Confounder</b>: associated with both exposure and outcome; distorts the relationship; not a cause itself.<br>Example: inactivity and heart attack, crude OR = 4; within young adults OR = 2 and within older adults OR = 2 → age confounds. Report the <b>age-adjusted OR = 2</b>. (Mantel-Haenszel weighting adjusts after stratifying.)</li>
+ <li><b>Effect modifier</b>: defines groups with genuinely <b>different</b> responses (weight ↓ breast cancer risk before menopause but ↑ after). Pooling would hide it → report <b>stratum-specific</b> results, no crude or adjusted summary.</li></ul>
+ <table class="mini"><tr><th>Stratum ORs vs each other</th><th>vs crude OR</th><th>Conclusion → report</th></tr>
+ <tr><td>Similar</td><td>Different</td><td><b>Confounder</b> → adjusted measure</td></tr>
+ <tr><td>Different</td><td>Different</td><td><b>Effect modifier</b> → stratum-specific measures</td></tr>
+ <tr><td>Similar</td><td>Similar</td><td>Neither → crude measure</td></tr></table>
+ <ul><li>Compare strata with the <b>Breslow-Day</b> test (homogeneity) or a −2 log likelihood test.</li>
+ <li><b>Interaction</b>: one predictor's effect depends on another's; <b>synergistic</b> (risk above expected) or <b>antagonistic</b> (below expected). Use interaction terms carefully.</li>
+ <li><b>Extraneous</b> variable: creates a false (<b>spurious</b>) association. <b>Lurking</b> variable: an unmeasured third variable affecting the association.</li></ul>`],
+ ['31.6 Multiple regression',`<table class="mini"><tr><th>Model</th><th>Predictors</th><th>Outcome</th></tr><tr><td>Multiple linear</td><td>2+ numeric and/or nominal</td><td>1 numeric</td></tr><tr><td>Multiple logistic</td><td>2+ numeric and/or nominal</td><td>1 nominal (binary)</td></tr><tr><td>Discriminant analysis</td><td>2+</td><td>1 nominal</td></tr><tr><td>Canonical analysis</td><td>2+</td><td>2+</td></tr></table>
+ <p><b>Multiple linear regression assumptions:</b></p>
+ <ul><li>Linear relationships; predictors with reasonably independent errors.</li>
+ <li>No <b>multicollinearity</b> (predictors highly correlated with each other → unreliable coefficients). Check <b>VIF &lt; 10</b> (VIF ≥ 1 always); tolerance = 1/VIF, not near 0.</li>
+ <li>No <b>autocorrelation</b> (values influenced by their own past values; Durbin-Watson test).</li>
+ <li>Residuals <b>normally distributed</b> (Kolmogorov-Smirnov; log transforms can help).</li>
+ <li><b>Homoscedasticity</b>: residuals evenly spread along the line (needed). <b>Heteroscedasticity</b> = uneven spread (a problem).</li></ul>
+ <p><b>Interpreting:</b> each β is the change in the outcome per 1-unit increase <b>holding the other predictors constant</b>. Sex β = 18.7 → males 18.7 units higher at the same value of Predictor_2. With <b>interaction</b>, slopes differ by group (2.4 per unit for females vs 1.2 for males). <b>Hierarchical (multilevel)</b> models handle nested levels (census tract within county).</p>
+ <p><b>Multiple logistic:</b> no normality, linearity or equal-variance requirements for predictors; gives <b>adjusted ORs</b>. Example: sex-adjusted OR for eating the suspect food = 4.2 (1.5, 11.7), p = .01 → significant; food-adjusted OR for sex p = .23 → not significant.</p>`],
+ ['31.7 Causal analysis',`<ul><li><b>Association</b> = a relationship; <b>causation</b> = the exposure directly causes the outcome. <b>Correlation ≠ causation</b>: an association can be due to chance, confounding or bias (spurious associations, artifacts).</li>
+ <li><b>Temporality</b> (exposure before outcome) is <b>necessary but not sufficient</b>.</li>
+ <li><b>Bradford Hill criteria</b> (no single one required; more met = stronger case): temporality, strength, dose–response (biological gradient), cessation, specificity, plausibility, consistency, coherence, experimentation, alternative explanations considered.</li>
+ <li><b>Etiology</b> = cause of disease; <b>multicausality</b> = many contributing factors; <b>logic model</b> = arrows from distal → proximal exposures → outcome.</li>
+ <li>Regression can't prove causation but informs it. <b>Path analysis</b> = recursive (one-way arrows); <b>structural equation modeling</b> = nonrecursive (two-way arrows allowed).</li></ul>`],
+ ['31.8 Survival analysis',`<ul><li>Time from a start point (enrollment, diagnosis) until an event (death, discharge).</li>
+ <li><b>Cumulative probability</b> (event by the end of a period) vs <b>conditional probability</b> P(B|A), "B given A" (surviving to 95 given you reached 90).</li>
+ <li>Median survival; 1- and 5-year survival. <b>Kaplan-Meier plot</b> = cumulative survival over time. <b>Log-rank test</b> = compares survival between groups.</li>
+ <li><b>Life table</b>; <b>hazard function</b>; <b>hazard ratio</b>, estimated by <b>Cox proportional hazards regression</b>.</li>
+ <li><b>Lead-time bias</b>: earlier detection makes survival <i>from diagnosis</i> look longer even if death comes at the same time (4 years → "6 years" with a test that detects 2 years earlier).</li></ul>`],
+ ['31.9 Cautions',`<p>Few studies need regression. Easy software doesn't replace knowing when a method fits, its assumptions, how to run it and how to interpret it, plus handling missing data and sensitivity analyses. Use advanced methods only when the question needs them, and consult a statistician.</p>`]],
+ qs:[
+ {t:'reg',q:'The outcome is systolic blood pressure (mmHg). Which model?',o:['Linear regression','Logistic regression','Kaplan-Meier','Chi-square'],ex:'Numeric outcome → linear regression.',w:['','Logistic needs a binary outcome.','That\'s for survival time.','Chi-square isn\'t a regression model.']},
+ {t:'reg',q:'In a simple linear regression, the coefficient β is:',o:['The slope: change in the outcome per 1-unit increase in the predictor','The y-intercept','The proportion of variance explained','The p value'],ex:'β = slope; the constant = intercept; r² = variance explained.',w:['','That\'s the constant.','That\'s r².','A separate output.']},
+ {t:'reg',q:'r² = 0.81 means:',o:['The model explains 81% of the variation in the outcome','81% of predictions are exactly right','The slope is 0.81','p = 0.81'],ex:'r² (0–1) = share of outcome variation explained; closer to 1 = better fit.',w:['','Not about exact predictions.','Slope is β.','Unrelated.']},
+ {t:'or',q:'A logistic regression gives β = 0.644 for male (vs female). The OR is:',o:['exp(0.644) ≈ 1.90','0.644','1/0.644 ≈ 1.55','0.644²'],ex:'OR = e^β = 1.90: males have 1.90 times the odds.',w:['','β is the log-odds difference.','Not a reciprocal.','No squaring.']},
+ {t:'reg',q:'OLS finds the best-fit line by:',o:['Minimizing the sum of squared residuals','Maximizing r','Making every residual zero','Minimizing the p value'],ex:'Ordinary least squares minimizes Σ(observed − predicted)².',w:['','That\'s a result, not the method.','Usually impossible.','Not how fitting works.']},
+ {t:'reg',q:'A race variable has 5 categories. How many dummy variables go in the model?',o:['4','5','1','10'],ex:'n categories → n − 1 dummies; the omitted one is the reference.',w:['','One category must be the reference.','One dummy can only split two groups.','Not pairs.']},
+ {t:'conf',q:'Crude OR = 4; OR = 2 among younger adults and 2 among older adults. Age is:',o:['A confounder: report the age-adjusted OR (≈ 2)','An effect modifier: report each stratum','Neither: report OR = 4','A mediator on the causal pathway'],ex:'Strata similar to each other but different from crude → confounding → report the adjusted measure.',w:['','Effect modification needs strata that differ from each other.','The crude OR is distorted.','The book defines third variables as not on the causal pathway.']},
+ {t:'conf',q:'Weight is linked to lower breast cancer risk before menopause and higher risk after. Menopausal status is:',o:['An effect modifier: report stratum-specific results','A confounder: report one adjusted OR','A lurking variable','Irrelevant'],ex:'Different effects by group → effect modification → report each stratum separately.',w:['','Pooling would hide the opposite effects.','It was measured.','It changes the conclusion.']},
+ {t:'conf',q:'Which test checks whether stratum-specific ORs are similar (homogeneous)?',o:['Breslow-Day test','Log-rank test','Levene\'s test','Durbin-Watson test'],ex:'Breslow-Day tests homogeneity of stratum ORs.',w:['','Log-rank compares survival curves.','Levene\'s checks equal variances.','Durbin-Watson checks autocorrelation.']},
+ {t:'reg',q:'Two predictors in a multiple regression are highly correlated with each other (VIF = 25). The problem is:',o:['Multicollinearity','Heteroscedasticity','Effect modification','Lead-time bias'],ex:'Highly correlated predictors → unreliable coefficients; VIF should be < 10.',w:['','That\'s uneven residual spread.','A third-variable effect, not predictor redundancy.','A survival-analysis bias.']},
+ {t:'reg',q:'In a residual plot the points fan out wider as x increases. This shows:',o:['Heteroscedasticity (a problem)','Homoscedasticity (good)','Multicollinearity','A normal distribution'],ex:'Uneven residual spread = heteroscedasticity; the model needs homoscedasticity.',w:['','That would be an even band.','About predictors, not residual spread.','Not what the pattern shows.']},
+ {t:'conf',q:'Which Bradford Hill criterion is necessary (but not sufficient) for causation?',o:['Temporality','Specificity','Consistency','Coherence'],ex:'The exposure must come before the outcome.',w:['','Helpful but not required.','Helpful but not required.','Helpful but not required.']},
+ {t:'conf',q:'A screening test finds cancer 2 years earlier, but people die at the same age. 5-year survival "improves." This is:',o:['Lead-time bias','Confounding','A type 1 error','Effect modification'],ex:'Survival is timed from diagnosis, so earlier diagnosis inflates it without extending life.',w:['','No third variable here.','Not a hypothesis-test error.','Not a group-specific effect.']},
+ {t:'reg',q:'Which method adds the best predictors one at a time until fit stops improving?',o:['Forward stepwise','Backward stepwise','Simultaneous','Path analysis'],ex:'Forward adds; backward removes; simultaneous keeps all chosen predictors.',w:['','Backward removes predictors.','Simultaneous includes all at once.','A causal-modeling method.']}]},
+
+{ch:35,n:'Article Structure',lec:'Lecture 18 · Nov 24 · Integrating the Findings',pages:'30 pages',ts:['ms','proc'],
+ big:'IMRaD: Introduction (background → aims) · Methods (design, PPT, data, analysis, ethics) · Results (Table 1 first, then each aim) · Discussion (answer → compare with literature → limitations → specific conclusions).',
+ sec:[
+ ['35.1 Outlining a manuscript',`<p><b>IMRaD</b> = Introduction, Methods, Results and Discussion. Outlining to the paragraph level tracks progress and prevents gaps.</p>
+ <table class="mini"><tr><th>Section</th><th>Contains</th></tr>
+ <tr><td>Abstract</td><td>Summary of the article</td></tr>
+ <tr><td>Introduction</td><td>Essential background; objectives (or hypotheses for experiments)</td></tr>
+ <tr><td>Methods</td><td>Design; person/place/time; sample size, selection, recruitment, eligibility; data collection and bias control; statistical methods and variable definitions; ethics</td></tr>
+ <tr><td>Results</td><td>Study population (flow diagram if useful); results in tables/figures</td></tr>
+ <tr><td>Discussion</td><td>Key findings vs goals; limitations; implications for practice, policy, research</td></tr>
+ <tr><td>References</td><td>Every source cited, and only those</td></tr>
+ <tr><td>End matter</td><td>Contributions, acknowledgments, funding, conflicts of interest</td></tr></table>
+ <p><b>18-paragraph outline:</b> 1 abstract · 2–4 intro (context, why it matters, question + 3 aims) · 5–8 methods (design/PPT, data collection, analysis, ethics) · 9–12 results (Table 1 participants, then key findings 1–3) · 13–18 discussion (answer, commentary on findings 1–3, strengths/limitations, implications/conclusions).</p>`],
+ ['35.2 Abstract',`<ul><li>A paragraph summary that works as an <b>advertisement</b>: readers rarely go past a dull abstract. It needs the key message, person/place/time and key findings, usually in <b>150–250 words</b>.</li>
+ <li><b>Structured</b> (Objective/Methods/Results/Conclusion headings) vs <b>unstructured</b> (narrative). The journal or conference says which.</li>
+ <li>Write it last (focus is clear) or first (as a guide); both work.</li>
+ <li>Databases index abstracts, so include <b>synonyms</b> ("hypertension" and "high blood pressure") and <b>regional terms</b> (Jordan + Middle East + Eastern Mediterranean).</li>
+ <li><b>Graphical abstract</b>: one visual of the main finding, in addition to the written abstract.</li></ul>`],
+ ['35.3 Introduction',`<ul><li>The first section: what readers need to understand the methods and results (theories, definitions, context about exposures, diseases, population, place).</li>
+ <li>Often a paragraph on the study's <b>importance and novelty</b>.</li>
+ <li><b>Ends with the overall goal and specific aims, objectives or hypotheses.</b></li>
+ <li>Intro vs discussion length depends on the journal.</li></ul>`],
+ ['35.4 Methods',`<ul><li>Can often be written <b>before data collection</b>.</li>
+ <li>Order: <b>study design</b> → person/place/time → sampling, recruitment, <b>inclusion/exclusion criteria</b> → data collection (surveys, labs; for qualitative work the paradigm and researcher characteristics; for secondary analysis who collected the data and how it was obtained) → steps to minimize bias → <b>variable definitions</b> (case definition; intervention/control/outcomes; survey items and validation) → cleaning, coding and <b>statistical tests</b>, sample-size estimation, missing data → <b>ethics</b> (ethics committee, community consultation, consent, inducements).</li>
+ <li>Enough detail to <b>replicate</b> the study; cite earlier method papers.</li>
+ <li><b>Coherence</b> = logical and consistent (goals, methods, results and conclusions align). <b>Transparency</b> = open and clear about what was done and why.</li></ul>`],
+ ['35.5 Results',`<ul><li>Starts by <b>describing the study population</b> (number of participants, demographics). That's <b>Table 1</b>.</li>
+ <li>Then the analyses, using tables and figures. Report only tests confirmed to be appropriate; most studies don't need advanced statistics.</li>
+ <li>Organize by aim: <b>3 aims → 4 paragraphs</b> (population + one per aim), the "follow the threes" approach. Or one paragraph per table/figure.</li></ul>`],
+ ['35.6 Discussion',`<ul><li>Order: <b>brief summary of key findings</b> (answer the main question in the first sentences, matching the aims at the end of the intro) → <b>compare with prior literature</b> → <b>limitations</b> → <b>implications and conclusions</b>.</li>
+ <li>Strong comparisons show how the study <b>builds on</b> earlier work, not just "others also found X."</li>
+ <li>Every paper needs a <b>strengths and limitations</b> paragraph: potential biases and threats to accuracy, validity or <b>generalizability</b>, with an honest assessment.</li>
+ <li><b>Conclusions must come directly from the results</b> (a treatment trial concludes about treatment, not screening).</li>
+ <li>"More research is needed" is the <b>weakest</b> conclusion; best is a specific, feasible, cost-effective message for practice or policy.</li></ul>`],
+ ['35.7 Reporting checklists',`<table class="mini"><tr><th>Study type</th><th>Checklist</th></tr>
+ <tr><td>Observational (cross-sectional, case–control, cohort)</td><td><b>STROBE</b></td></tr>
+ <tr><td>Randomized controlled trials</td><td><b>CONSORT</b> (protocols: SPIRIT)</td></tr>
+ <tr><td>Qualitative</td><td><b>COREQ</b>, SRQR</td></tr>
+ <tr><td>Systematic reviews/meta-analyses of interventions</td><td><b>PRISMA</b> (observational: MOOSE)</td></tr>
+ <tr><td>Case reports / diagnostic accuracy / prediction models</td><td>CARE / STARD / TRIPOD</td></tr>
+ <tr><td>Quality improvement / economic / nonrandomized</td><td>SQUIRE / CHEERS / TREND</td></tr></table>`],
+ ['35.8 End matter',`<p>Between the main text and the references: author affiliations and contacts, each author's contributions, acknowledgments (helpers who don't qualify as authors), ethics statements (consent, approving committees), <b>funding</b>, and <b>conflict-of-interest</b> disclosures. Often removed for blind review.</p>`],
+ ['35.9 Tables and figures',`<ul><li>Journals often allow about <b>4 tables + figures combined</b>.</li>
+ <li>A good <b>table</b> stands alone: complete title; labeled rows/columns with units and n; uncertainty for each statistic (CI, p, SD/SE for means, IQR for medians); all abbreviations defined; footnotes for symbols (*, †, ‡, §); consistent fonts and decimals.</li>
+ <li><b>Significant figures</b>: keep trailing zeros consistent (9.0%, not 9%); don't imply false precision (a small study reports 30%, not 30.00%).</li>
+ <li><b>Figures</b> (diagrams, maps, graphs, photos) only when visuals beat words, never decorative. Graphs need clear titles, scales, labels and legends. Participant photos need written permission (even with eyes blacked out).</li>
+ <li><b>Callouts</b> ("Figure 1 shows…", "(Table 2)") show where to look. <b>Don't repeat table numbers in the text.</b></li></ul>`]],
+ qs:[
+ {t:'ms',q:'The introduction section usually ends with:',o:['The study\'s overall goal and specific aims or hypotheses','The limitations','Table 1','The conclusions'],ex:'Background → importance → aims/objectives/hypotheses.',w:['','Limitations belong in the discussion.','Table 1 opens the results.','Conclusions end the discussion.']},
+ {t:'ms',q:'Where do inclusion/exclusion criteria and the statistical tests used belong?',o:['Methods','Results','Discussion','Abstract only'],ex:'Methods: design, PPT, eligibility, data collection, analysis, ethics.',w:['','Results report findings.','Discussion interprets.','The abstract summarizes everything.']},
+ {t:'ms',q:'The first paragraph/table of the results usually:',o:['Describes the study population (Table 1)','States limitations','Compares with prior studies','Gives the research question'],ex:'Results start with who was studied, then the findings for each aim.',w:['','Discussion.','Discussion.','Introduction.']},
+ {t:'ms',q:'Which section should answer the main research question in its first sentences?',o:['Discussion','Introduction','Methods','References'],ex:'Discussion opens with a brief summary of key findings that answers the question posed at the end of the introduction.',w:['','The intro poses the question.','Methods describe procedures.','Not a writing section.']},
+ {t:'ms',q:'According to the book, the WEAKEST conclusion is:',o:['"More research is needed"','A specific, feasible policy recommendation','A new theory from the analysis','A recommended clinical practice'],ex:'End instead with a specific, cost-effective action for practice or policy.',w:['','That\'s the strongest kind.','An acceptable conclusion.','An acceptable conclusion.']},
+ {t:'ms',q:'A paper about a cross-sectional study should follow which reporting checklist?',o:['STROBE','CONSORT','PRISMA','COREQ'],ex:'STROBE covers observational studies: cross-sectional, case–control and cohort.',w:['','CONSORT is for RCTs.','PRISMA is for systematic reviews.','COREQ is for qualitative research.']},
+ {t:'ms',q:'A randomized controlled trial report uses:',o:['CONSORT','STROBE','MOOSE','STARD'],ex:'CONSORT = Consolidated Standards of Reporting Trials.',w:['','Observational studies.','Meta-analyses of observational studies.','Diagnostic accuracy.']},
+ {t:'ms',q:'Which is good table practice?',o:['Report 9.0% (not 9%) when the other values have one decimal','Repeat every table value in the text','Leave abbreviations undefined to save space','Use different decimal places in each row'],ex:'Consistent significant figures; define abbreviations; don\'t repeat numbers in the text.',w:['','The text should point to the table, not repeat it.','All abbreviations must be defined.','Be consistent.']},
+ {t:'ms',q:'Why include both "hypertension" and "high blood pressure" in an abstract?',o:['So database searches using either term find the article','To meet the word minimum','Journals require two keywords per sentence','It\'s a STROBE rule'],ex:'Databases index abstracts; synonyms and regional terms maximize hits.',w:['','Abstracts have word maximums.','No such rule.','Not a STROBE item.']},
+ {t:'ms',q:'Funding sources and conflicts of interest usually go in:',o:['End matter (or title page)','The methods\' first paragraph','The results','The abstract'],ex:'End matter: contributions, acknowledgments, ethics, funding, conflicts of interest.',w:['','Methods describe the study.','Results report findings.','The abstract is a summary.']}]},
+
+{ch:37,n:'Critically Revising',lec:'Lecture 19 · Dec 1 · Communicating Research',pages:'15 pages',ts:['ms'],
+ big:'One paper tells one story. Edit in three passes: storyline (précis ≤ 35 words) → structure and content → style, clarity and consistency.',
+ sec:[
+ ['37.1 Clarifying the storyline',`<ul><li>A strong report conveys <b>one key message</b>; every section, paragraph and sentence supports it.</li>
+ <li><b>Précis</b>: a 1–2 sentence summary of the key finding, usually <b>≤ 35 words</b>. Edit toward a précis that captures the story, an abstract that tells all of it in one paragraph, and a manuscript with a cohesive plot.</li>
+ <li>Storyline checklist: can the plot be summarized in one sentence? Does the title reflect the key message? Does the intro openly ask the main question, the methods show how the design answers it, the results give all the evidence, and the discussion openly answer it? Any gaps, redundancy, or unsupported conclusions?</li>
+ <li><b>Mystery-story structure</b>: the intro poses the "mystery" (question), methods and results provide the "clues," and the discussion reveals the solution. (Health sciences usually pose the question rather than announcing "In this paper we show…")</li></ul>`],
+ ['37.2 One paper, one story',`<ul><li>Drafts fail when they list many observations with no key message (fix: pick one storyline, cut the rest) or try to tell two or more stories incompletely (fix: write two focused papers).</li>
+ <li><b>Salami (fragmentary) publication</b>: slicing one finding into several similar papers to publish more. Problems: it dilutes the literature by telling the same story repeatedly, and none of the papers is complete. Many editors treat it as <b>research misconduct</b> (partial results aren't fully truthful).</li>
+ <li>Splitting genuinely different stories ≠ salami slicing.</li></ul>`],
+ ['37.3 Structure and content',`<ul><li>Well organized and focused; <b>one theme per paragraph</b>, every sentence fits it; paragraph order supports the plot.</li>
+ <li>Intro: essential background with person/place/time, importance and <b>novelty</b>. Methods: enough detail. Results: complete, no peripheral findings.</li>
+ <li>Statistics go in the tables/figures <b>or</b> the text, <b>not both</b>.</li>
+ <li>Discussion: concise summary, then context with prior research; <b>no statistical results reported in the discussion</b>; addresses limitations.</li>
+ <li>Every claim in the intro and discussion is <b>cited</b>; remove unrelated references; check for plagiarism.</li>
+ <li><b>Truthful</b>: report the methods actually used and the most appropriate tests, not ones picked because they were significant.</li>
+ <li>Word limits: full articles often <b>3000–3500 words</b> (excluding abstract, references, tables, figures); short reports 800–2000.</li></ul>`],
+ ['37.4 Style, clarity and consistency',`<ul><li><b>Precise words</b>: "associated," "correlated" and "caused" are not interchangeable; use <b>incidence vs prevalence</b> correctly; "people <b>who</b>," not "people that."</li>
+ <li>Avoid jargon, define key terms, introduce abbreviations at first use; fact-based (not emotional) tone.</li>
+ <li>Consistent voice (all third person or all first person, as the journal prefers).</li>
+ <li>Grammar: "data <b>are</b>" (plural).</li>
+ <li><b>Active voice</b> when possible (skip "It is found that…").</li>
+ <li><b>Past tense</b> for most papers (data were collected in the past); keep tense consistent.</li>
+ <li>Concise sentences; one country's spelling; correct punctuation.</li>
+ <li>Consistent formatting: one typeface, spacing, reference style, table design; high-resolution figures. Careful formatting signals careful research.</li></ul>`]],
+ qs:[
+ {t:'ms',q:'A précis is:',o:['A 1–2 sentence summary of the key finding, usually ≤ 35 words','A 250-word structured abstract','The list of references','The limitations paragraph'],ex:'The précis captures the essence of the story.',w:['','That\'s an abstract.','Not a summary.','A discussion paragraph.']},
+ {t:'ms',q:'Publishing several thin papers on the same finding to boost your publication count is called:',o:['Salami (fragmentary) publication','Plagiarism','Fabrication','Double-entry'],ex:'It dilutes the literature and leaves each paper incomplete; many editors treat it as misconduct.',w:['','Plagiarism is using others\' work without credit.','Fabrication is inventing data.','A data-entry method.']},
+ {t:'ms',q:'Which revision follows the book\'s style advice?',o:['"Data were collected in 2024" (past tense, plural "data")','"Data is collected in 2024"','"It is found that smoking is associated…"','"People that smoke…"'],ex:'Past tense, "data are/were", active voice, "people who".',w:['','"Data" is plural; use past tense.','Avoid passive "It is found that…"; just report the finding.','Use "people who".']},
+ {t:'ms',q:'Statistical results should NOT appear in which section?',o:['Discussion','Results','Tables','Figures'],ex:'The discussion interprets; numbers belong in the results, tables or figures (and not duplicated).',w:['','That\'s where they go.','Tables hold results.','Figures display results.']},
+ {t:'ms',q:'According to the mystery-story model, the discussion section:',o:['Reveals the solution: answers the main question','Poses the mystery','Provides the clues','Lists the suspects (variables)'],ex:'Intro = mystery, methods and results = clues, discussion = solution.',w:['','That\'s the introduction.','That\'s the methods and results.','Not part of the model.']},
+ {t:'ms',q:'A full-length health sciences article is often capped at about:',o:['3000–3500 words (excluding abstract, references, tables, figures)','800 words','10,000 words','150–250 words'],ex:'Short reports: 800–2000. Abstracts: 150–250.',w:['','That\'s a short report.','Too long for most journals.','That\'s an abstract.']}]}
+];
+/* questions join the topic pools (quizzes, mock, weak spots) and are tagged with their chapter */
+READ45.forEach(r=>r.qs.forEach(q=>QS.push({...q,rd:r.ch})));
+
 /* ================= PH FINALS PREP: app ================= */
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=s=>String(s);
@@ -1356,17 +1710,20 @@ const PLAN=[
  {c:'ph2',k:'cards',ts:['epi','htn','disp','mh','fp','pc','imm','sud','dm','resp','ca','cvd','dsp','adh','sti','dem']},
  {c:'ph2',k:'do',x:'Bring your one-sided summary page; go take the PH50 final'},
  {c:'ph45',k:'learn',t:'cent'},{c:'ph45',k:'learn',t:'vari'},{c:'ph45',k:'quiz',ts:['cent','vari'],n:10},
- {c:'ph45',k:'learn',t:'norm'},{c:'ph45',k:'learn',t:'grph'},{c:'ph45',k:'gen',g:['emp','fence'],n:8,x:'68–95–99.7 + outlier fences'}]],
+ {c:'ph45',k:'learn',t:'norm'},{c:'ph45',k:'learn',t:'grph'},{c:'ph45',k:'gen',g:['emp','fence'],n:8,x:'68–95–99.7 + outlier fences'},
+ {c:'ph45',k:'read',ch:29},{c:'ph45',k:'read',ch:28}]],
 ['2026-12-09','PH45 day 1: process, CIs, tests','Full PH45 day. The research process and CHIS tables, data cleaning, CIs, p-values and choosing a test.',[
  {c:'ph45',k:'learn',t:'proc'},{c:'ph45',k:'learn',t:'clean'},{c:'ph45',k:'quiz',ts:['proc','clean'],n:10},
  {c:'ph45',k:'learn',t:'ci'},{c:'ph45',k:'learn',t:'hyp'},{c:'ph45',k:'gen',g:['orsig','coefsig'],n:8,x:'CI vs 0 or 1'},
  {c:'ph45',k:'learn',t:'test'},{c:'ph45',k:'gen',g:['which'],n:12,x:'Which test? trainer'},
- {c:'ph45',k:'sa',ts:['proc','test','hyp','vtyp','vari','rfun']},{c:'ph45',k:'notecard',x:'Start your 3×5 note card draft'}]],
+ {c:'ph45',k:'sa',ts:['proc','test','hyp','vtyp','vari','rfun']},{c:'ph45',k:'notecard',x:'Start your 3×5 note card draft'},
+ {c:'ph45',k:'read',ch:30}]],
 ['2026-12-10','PH45 day 2: models + mock','Regression, odds ratios, Figure 1, confounding, manuscript sections. Then a full mock and finish the note card.',[
  {c:'ph45',k:'learn',t:'reg'},{c:'ph45',k:'learn',t:'or'},{c:'ph45',k:'gen',g:['orint','pp','flip'],n:10,x:'OR + percentage points'},
  {c:'ph45',k:'learn',t:'conf'},{c:'ph45',k:'learn',t:'ms'},{c:'ph45',k:'quiz',ts:S3,n:15},
  {c:'ph45',k:'sa',ts:['or','reg','conf','ms','ci']},{c:'ph45',k:'mock'},{c:'ph45',k:'weak'},{c:'ph45',k:'flags'},
- {c:'ph45',k:'notecard',x:'Finalize the note card, then copy it by hand onto a real 3×5 card'}]],
+ {c:'ph45',k:'notecard',x:'Finalize the note card, then copy it by hand onto a real 3×5 card'},
+ {c:'ph45',k:'read',ch:31},{c:'ph45',k:'read',ch:35},{c:'ph45',k:'read',ch:37}]],
 ['2026-12-11','PH45 exam day','Light warm-up only. Bring the handwritten 3×5 card.',[
  {c:'ph45',k:'mem'},{c:'ph45',k:'quiz',ts:ALL45,n:10},{c:'ph45',k:'do',x:'Pack your handwritten 3×5 note card, pencils, ID'}]]
 ].map(([d,title,why,tasks])=>({d,title,why,tasks}));
@@ -1374,7 +1731,7 @@ const PLAN=[
 /* ---------- state ---------- */
 const KEY='phfinals-v1';
 let ST;try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){ST={}}
-ST={course:'ph45',done:{},tp:{},q:{},cards:{},flags:{},sa:{},mock:{},mem:[],card:{front:'',back:''},read:{},...ST};
+ST={course:'ph45',done:{},tp:{},q:{},cards:{},flags:{},sa:{},mock:{},mem:[],card:{front:'',back:''},read:{},...ST};ST.rn=ST.rn||{};ST.rdone=ST.rdone||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const acc=t=>{const s=ST.tp[t];return s&&s.c+s.w?s.c/(s.c+s.w):null};
 const attempts=t=>{const s=ST.tp[t];return s?s.c+s.w:0};
@@ -1413,6 +1770,7 @@ function taskInfo(k){const C=COURSES[k.c];
  if(k.k==='flags')return [`🚩 Review list (${Object.keys(ST.flags).length}): copy it and send it to Claude`,'Open',()=>go('progress')];
  if(k.k==='notecard')return [`🗂 ${k.x}`,'Open',()=>go('card')];
  if(k.k==='mem')return [`📌 Read your To remember list (${ST.mem.length})`,'Open',()=>go('card','mem')];
+ if(k.k==='read'){const r=RDM[k.ch];return [`📖 Read Chapter ${k.ch}: ${r.n} and take notes (goes with ${r.lec.split(' · ')[0]})${ST.rdone[k.ch]?' ✓':''}`,'Open',()=>go('learn','rd:'+k.ch)]}
  if(k.k==='tour')return [k.x,'Open',()=>go('learn')];
  return [k.x,null,null]}
 function carryLo(){if(!ST.carry||ST.carry.d!==TODAY)ST.carry={d:TODAY,k:[]};const have=new Set(ST.carry.k);let add=0;
@@ -1439,17 +1797,41 @@ function bindDaily(){document.querySelectorAll('[data-day]').forEach(b=>b.onclic
  const w=$('#dWeak');if(w)w.onclick=()=>startWeak()}
 function markLaunched(){if(!launchedFrom)return;const{d,i}=launchedFrom;(ST.done[d]=ST.done[d]||{})[i]=true;launchedFrom=null;save()}
 
+/* ---------- required reading (PH45 textbook) ---------- */
+const RDM=typeof READ45!=='undefined'?Object.fromEntries(READ45.map(r=>[r.ch,r])):{};
+const rdFor=t=>typeof READ45!=='undefined'?READ45.filter(r=>r.ts.includes(t)):[];
+function rdTile(r){const n=ST.rn[r.ch],nq=ALLQ.filter(q=>q.rd===r.ch).length;return `<button class="tile s${r.ch>=35?1:r.ch>=30?3:2}" data-rd="${r.ch}"><span class="num">${ST.rdone[r.ch]?'✓ read':r.lec.split(' · ')[0]}</span><span class="sym">Ch ${r.ch}</span><span class="nm">${r.n}</span><span class="pc">${r.sec.length} sections · ${nq} questions${n&&n.trim()?' · ✏️ notes':''}</span></button>`}
+function rdList(){return typeof READ45==='undefined'||ST.course!=='ph45'?'':`<h2 class="sech">📖 Required reading: <i>Introduction to Health Research Methods</i></h2><p class="muted">Chapters from your syllabus, in lecture order. Each has Claude's section-by-section notes, a box for your own notes, and practice questions (they're in your topic quizzes and mock too).</p><div class="tiles">${READ45.map(rdTile).join('')}</div>`}
+function rRead(ch){const r=RDM[ch],i=READ45.indexOf(r),nx=READ45[i+1],nq=ALLQ.filter(q=>q.rd===ch).length;
+ return `<section class="band lesson"><button class="back" id="lb">← All topics</button><p class="eyebrow">📖 Required reading · ${r.lec}</p><h1>Chapter ${r.ch}: ${r.n}</h1>
+ <p class="refs">Introduction to Health Research Methods · ${r.pages} · goes with: ${r.ts.map(t=>`<button class="lnk" data-topic="${t}">${TP[t].n}</button>`).join(', ')}</p>
+ <div class="card rdbig"><b>The big idea</b><p>${r.big}</p></div>
+ ${r.sec.map(([h,b],j)=>{const fk=`R:${r.ch}:${j}`,fl=ST.flags[fk];return `<article class="blk ${fl?'flagged':''}" id="blk${j}"><h2><span>${j+1}</span><em>${h}</em><button class="flagb" data-flag="${fk}">${fl?'🚩 Flagged':'🚩 Review'}</button></h2>${fl?`<textarea class="flagnote" data-fnote="${fk}" placeholder="What's confusing? (goes on your review list)">${esc(fl.note||'')}</textarea>`:''}<div>${b}</div></article>`}).join('')}
+ <div class="card rdnotes"><h2>✏️ Your notes on Chapter ${r.ch}</h2><p class="muted">Saved as you type. Good things to write: definitions in your own words, anything the book says differently from lecture, and lines worth putting on your 3×5 card.</p>
+ <textarea id="rnt" placeholder="Type your notes here…">${esc(ST.rn[ch]||'')}</textarea>
+ <div class="row"><button class="btn ghost" id="rnCopy">📋 Copy my notes</button><button class="btn ghost" id="rnAll">📋 Copy notes from all chapters</button></div></div>
+ <div class="nend"><button class="btn" id="rdDone">${ST.rdone[ch]?'✓ Read and noted':'Mark as read'}</button><button class="btn ghost" id="rdQ">Practice Chapter ${r.ch} (${nq} questions)</button>${nx?`<button class="btn ghost" data-rd="${nx.ch}">Next: Ch ${nx.ch} ${nx.n} →</button>`:''}</div>
+ <p class="muted">Tip: select any phrase and tap 📌 to add it to your To remember list.</p></section>`}
+function rnAllText(){return READ45.filter(r=>(ST.rn[r.ch]||'').trim()).map(r=>`Chapter ${r.ch}: ${r.n}\n${ST.rn[r.ch].trim()}`).join('\n\n')||'(no notes yet)'}
+function bindRead(ch){const ta=$('#rnt');ta.oninput=()=>{ST.rn[ch]=ta.value;save()};
+ $('#rnCopy').onclick=e=>copyText(`Chapter ${ch}: ${RDM[ch].n}\n${ST.rn[ch]||''}`,e.target,'📋 Copy my notes');$('#rnAll').onclick=e=>copyText(rnAllText(),e.target,'📋 Copy notes from all chapters');
+ $('#rdDone').onclick=()=>{ST.rdone[ch]=ST.rdone[ch]?0:TODAY;if(ST.rdone[ch])matchTask(k=>k.k==='read'&&k.ch===ch);save();const y=scrollY;render();scrollTo(0,y)};
+ $('#rdQ').onclick=()=>startRdQuiz(ch)}
+function startRdQuiz(ch){const it=shuf(ALLQ.filter(q=>q.rd===ch)).map(q=>({s:q}));session={title:`Chapter ${ch}: ${RDM[ch].n}`,items:it,i:0,res:[],kind:'quiz'};go('practice','run')}
+
 /* ---------- learn ---------- */
 function tile(t){const a=acc(t.id),n=attempts(t.id),rd=ST.read[t.id];return `<button class="tile s${t.sec}" data-topic="${t.id}"><span class="num">${rd?'✓ read':t.i}</span><span class="sym">${t.sym}</span><span class="nm">${t.n}</span><span class="ms"><i style="width:${a==null?0:a*100}%"></i></span><span class="pc">${a==null?'not started':Math.round(a*100)+'% · '+n+' tries'}</span></button>`}
 function rLearn(){const C=COURSES[ST.course];
+ if(sub&&String(sub).startsWith('rd:')&&RDM[+sub.slice(3)])return rRead(+sub.slice(3));
  if(sub&&TP[sub]){const t=TP[sub],ts=cTopics(t.c),i=ts.findIndex(x=>x.id===t.id),nx=ts[i+1];
-  return `<section class="band lesson"><button class="back" id="lb">← All topics</button><p class="eyebrow">${tlabel(t.id)} · ${C.secs[t.sec]}</p><h1>${t.n}</h1><p class="refs">${t.src}</p>
+  return `<section class="band lesson"><button class="back" id="lb">← All topics</button><p class="eyebrow">${tlabel(t.id)} · ${C.secs[t.sec]}</p><h1>${t.n}</h1><p class="refs">${t.src}${rdFor(t.id).length?` · 📖 Reading: ${rdFor(t.id).map(r=>`<button class="lnk" data-rd="${r.ch}">Ch ${r.ch} ${r.n}</button>`).join(', ')}`:''}</p>
   ${t.lesson.map(([h,b],j)=>{const fk=`L:${t.id}:${j}`,fl=ST.flags[fk];return `<article class="blk ${fl?'flagged':''}" id="blk${j}"><h2><span>${j+1}</span><em>${h}</em><button class="flagb" data-flag="${fk}">${fl?'🚩 Flagged':'🚩 Review'}</button></h2>${fl?`<textarea class="flagnote" data-fnote="${fk}" placeholder="What's confusing? (goes on your review list)">${esc(fl.note||'')}</textarea>`:''}<div>${b}</div></article>`}).join('')}
   <div class="nend"><button class="btn" id="lread">${ST.read[t.id]?'✓ Marked as read':'Mark as read'}</button><button class="btn ghost" id="lq">Practice this topic</button>${nx?`<button class="btn ghost" data-topic="${nx.id}">Next: ${nx.n} →</button>`:''}</div>
   <p class="muted">Tip: select any phrase and tap 📌 to add it to your To remember list.</p></section>`}
  const ts=cTopics(ST.course);
- return `<section class="band">${courseBar()}<h1>Learn</h1><p class="why">${C.info}</p>${C.placeholder?placeholder():[1,2,3].map(s=>{const g=ts.filter(t=>t.sec===s);return g.length?`<h2 class="sech"><span class="dot s${s}"></span>${C.secs[s]}</h2><div class="tiles">${g.map(t=>tile(TP[t.id])).join('')}</div>`:''}).join('')}<p class="muted" style="margin-top:20px">${C.src}</p></section>`}
-function bindLearn(){bindCourse();bindFlags();document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>go('learn',b.dataset.topic));
+ return `<section class="band">${courseBar()}<h1>Learn</h1><p class="why">${C.info}</p>${C.placeholder?placeholder():[1,2,3].map(s=>{const g=ts.filter(t=>t.sec===s);return g.length?`<h2 class="sech"><span class="dot s${s}"></span>${C.secs[s]}</h2><div class="tiles">${g.map(t=>tile(TP[t.id])).join('')}</div>`:''}).join('')+rdList()}<p class="muted" style="margin-top:20px">${C.src}</p></section>`}
+function bindLearn(){bindCourse();bindFlags();document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>go('learn',b.dataset.topic));document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>go('learn','rd:'+b.dataset.rd));
+ if(sub&&String(sub).startsWith('rd:')){const lb=$('#lb');if(lb)lb.onclick=()=>go('learn');bindRead(+sub.slice(3));return}
  const lb=$('#lb');if(lb)lb.onclick=()=>go('learn');
  const r=$('#lread');if(r)r.onclick=()=>{ST.read[sub]=TODAY;matchTask(k=>k.k==='learn'&&k.t===sub);save();render()};
  const q=$('#lq');if(q)q.onclick=()=>startQuiz([sub],8,TP[sub].n)}
@@ -1602,12 +1984,13 @@ let memSel=null;
 function memBar(show){let b=$('#membar');if(!show){b&&b.remove();return}if(!b){b=document.createElement('button');b.id='membar';b.className='membar';b.textContent='📌 Add to To remember';
  b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
  b.onclick=()=>{if(!memSel)return;if(!ST.mem.some(m=>m.x===memSel.x))ST.mem.push({...memSel,at:Date.now()});save();try{getSelection().removeAllRanges()}catch(e){}memSel=null;memBar(false);toast('📌 Added to To remember')};document.body.appendChild(b)}}
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount||view!=='learn'||!sub||!TP[sub]){memSel=null;memBar(false);return}
+document.addEventListener('selectionchange',()=>{const s=getSelection();const rdc=sub&&String(sub).startsWith('rd:')?RDM[+sub.slice(3)]:null;if(!s||s.isCollapsed||!s.rangeCount||view!=='learn'||!sub||!(TP[sub]||rdc)){memSel=null;memBar(false);return}
  const n=s.getRangeAt(0).commonAncestorContainer,el=n.nodeType===1?n:n.parentElement,blk=el&&el.closest('.blk');const x=s.toString().replace(/\s+/g,' ').trim();
- if(!blk||x.length<2){memSel=null;memBar(false);return}const j=+blk.id.slice(3);memSel={x:x.slice(0,300),head:TP[sub].n+' › '+strip(TP[sub].lesson[j][0])};memBar(true)});
+ if(!blk||x.length<2){memSel=null;memBar(false);return}const j=+blk.id.slice(3);memSel={x:x.slice(0,300),head:rdc?`Ch ${rdc.ch} › ${rdc.sec[j]?rdc.sec[j][0]:''}`:TP[sub].n+' › '+strip(TP[sub].lesson[j][0])};memBar(true)});
 
 /* ---------- progress ---------- */
 function flagInfo(k){const[ty,a,b]=k.split(':');if(ty==='L'&&TP[a]){const bl=TP[a].lesson[+b];return {title:`${TP[a].n} › ${bl?strip(bl[0]):''}`,text:bl?strip(bl[1]):'',go:()=>go('learn',a)}}
+ if(ty==='R'&&RDM[a]){const bl=RDM[a].sec[+b];return {title:`Reading Ch ${a} › ${bl?bl[0]:''}`,text:bl?strip(bl[1]):'',go:()=>go('learn','rd:'+a)}}
  if(ty==='S'){const x=SAX.find(y=>y.id==='sa:'+b);if(x)return {title:`Short answer: ${strip(x.q).slice(0,90)}…`,text:strip(x.q),go:()=>go('practice','sa:'+x.t)}}return {title:k,text:'',go:()=>{}}}
 function flagsText(){const ks=Object.keys(ST.flags).sort((a,b)=>ST.flags[a].at-ST.flags[b].at);
  return `PH finals: my review list (${ks.length})\n`+ks.map((k,i)=>{const f=flagInfo(k),n=ST.flags[k].note;return `\n${i+1}. ${f.title}${n?`\n   My note: ${n}`:''}\n   Section text: ${f.text.slice(0,500)}`}).join('\n')+
