@@ -237,6 +237,8 @@ table.mini{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}table
 .fln{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--s3t);box-shadow:inset 0 0 0 1.5px var(--s3);font-size:14px;margin-right:8px;vertical-align:2px}
 .flc{font-weight:700;color:var(--mut);white-space:nowrap}.fldone{opacity:.7}
 .fll li.done span{text-decoration:line-through;opacity:.6}.fll code{font-size:.9em;background:var(--s2t);padding:0 4px;border-radius:4px}
+.flfloat{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;width:min(520px,calc(100% - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 16px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:15px}
+.flfloat b{font-size:18px}.flfloat .flbar{margin:6px 0 2px}
 
 </style></head><body>
 <header><div class="top"><div class="brand"><i>PH</i>PH finals prep</div><div class="topr"><div id="count"></div><button id="themeBtn" class="themebtn" aria-label="Themes" title="Themes">🎨</button></div></div>
@@ -1863,7 +1865,7 @@ function rFlag(){ST.fl=ST.fl||{};const tot=flTot(),dn=Object.keys(ST.fl).filter(
  ${FLAG.map((f,i)=>{const d=flDone(i),n=f.l.length;if(hide&&d===n)return '';return `<div class="card flitem ${d===n?'fldone':''}" id="fl${i}"><div class="flh"><h2><span class="fln">${i+1}</span>${esc(f.t)} <small>${esc(f.s)}</small></h2><span class="flc">${d}/${n}</span></div>
  <div class="flbar flsm"><i style="width:${d/n*100}%"></i></div>
  <ul class="tasks fll">${f.l.map((t,j)=>`<li class="${ST.fl[i+'.'+j]?'done':''}"><label class="chk"><input type="checkbox" data-fl="${i}.${j}" ${ST.fl[i+'.'+j]?'checked':''}><span>${flMd(t)}</span></label></li>`).join('')}</ul>
- <div class="row"><button class="btn ghost" data-flall="${i}">${d===n?'Uncheck all':'Check all'}</button></div></div>`}).join('')}</section>`}
+ <div class="row"><button class="btn ghost" data-flall="${i}">${d===n?'Uncheck all':'Check all'}</button></div></div>`}).join('')}<div class="flfloat" role="status" aria-live="polite"><div><b>${pct}%</b> done · ${dn}/${tot} lines · ${itemsDone}/${FLAG.length} items</div><div class="flbar flsm"><i style="width:${pct}%"></i></div></div><div style="height:70px"></div></section>`}
 function bindFlag(){document.querySelectorAll('[data-fl]').forEach(c=>c.onchange=()=>{ST.fl[c.dataset.fl]=c.checked?1:0;save();const y=scrollY;render();scrollTo(0,y)});
  document.querySelectorAll('[data-flall]').forEach(b=>b.onclick=()=>{const i=+b.dataset.flall,all=flDone(i)===FLAG[i].l.length;FLAG[i].l.forEach((_,j)=>ST.fl[i+'.'+j]=all?0:1);save();const y=scrollY;render();scrollTo(0,y)});
  $('#flHide').onclick=()=>{ST.flHide=!ST.flHide;save();render()};
