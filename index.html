@@ -229,10 +229,18 @@ body.themed h1,body.themed .brand{font-family:var(--tfont,"Space Grotesk"),"Spac
 table.mini{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}table.mini th,table.mini td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.mini th{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .rdbig{margin:12px 0}.rdbig p{margin:4px 0 0}
 .rdnotes{margin-top:18px}.rdnotes textarea{width:100%;min-height:220px;font:15px/1.5 Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
+.flsum .flbig b{font:700 40px/1 var(--tfont,"Space Grotesk"),"Space Grotesk",sans-serif;display:block}.flsum .flbig small{color:var(--mut)}
+.flbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.flbar i{display:block;height:100%;background:var(--s1);border-radius:99px;transition:width .3s}.flbar.flsm{height:6px;margin:6px 0 4px}
+.fldots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.fldots a{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:13px;color:var(--mut);text-decoration:none}
+.fldots a.part{border-color:var(--s2);background:var(--s2t);color:var(--ink)}.fldots a.full{border-color:var(--s1);background:var(--s1);color:#fff}
+.flitem{margin-top:14px;scroll-margin-top:130px}.flh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.flh h2{margin:0;font-size:19px}.flh h2 small{font:500 13px Inter,sans-serif;color:var(--mut)}
+.fln{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--s3t);box-shadow:inset 0 0 0 1.5px var(--s3);font-size:14px;margin-right:8px;vertical-align:2px}
+.flc{font-weight:700;color:var(--mut);white-space:nowrap}.fldone{opacity:.7}
+.fll li.done span{text-decoration:line-through;opacity:.6}.fll code{font-size:.9em;background:var(--s2t);padding:0 4px;border-radius:4px}
 
 </style></head><body>
 <header><div class="top"><div class="brand"><i>PH</i>PH finals prep</div><div class="topr"><div id="count"></div><button id="themeBtn" class="themebtn" aria-label="Themes" title="Themes">🎨</button></div></div>
-<nav class="tabs" aria-label="Sections"><button data-v="daily">Daily</button><button data-v="learn">Learn</button><button data-v="practice">Practice</button><button data-v="cards">Flashcards</button><button data-v="card">Note card</button><button data-v="progress">Progress</button></nav></header>
+<nav class="tabs" aria-label="Sections"><button data-v="daily">Daily</button><button data-v="learn">Learn</button><button data-v="practice">Practice</button><button data-v="cards">Flashcards</button><button data-v="card">Note card</button><button data-v="flag">My notes</button><button data-v="progress">Progress</button></nav></header>
 <main id="main"></main>
 <footer class="band muted">Built from the PH45 Fall 2026 final exam study guide, Lectures 11–19 and the required textbook chapters (28–31, 35, 37). PH50 content is built from your 16 FMPH 50 lecture decks and syllabus. Progress is saved in this browser on this device.</footer>
 <script>
@@ -1628,6 +1636,241 @@ const READ45=[
 /* questions join the topic pools (quizzes, mock, weak spots) and are tagged with their chapter */
 READ45.forEach(r=>r.qs.forEach(q=>QS.push({...q,rd:r.ch})));
 
+/* PH45 flagged review list → notes to copy, line by line */
+const FLAG=[
+{t:'Statistical software',s:'Ch 28.6',l:[
+'Common options: R, SAS, SPSS, Stata, Epi Info, MATLAB, Python.',
+'All run the same descriptive stats, comparison tests, and linear + logistic regression, and give the **same results** (same equations).',
+'How to choose: ease of use (point-and-click vs code), graphics, cost, specialized functions you need.',
+'**Open source (R):** free, and anyone can see, change and add to its code → thousands of free packages (tidyverse, gtsummary, janitor). SAS, SPSS, Stata are paid and closed.']},
+{t:'Choosing a statistical test',s:'Which test?',l:[
+'Depends on: the research question, variable types, independent vs paired, and whether assumptions hold.',
+'Linear association between two numbers (numeric + numeric) → **Pearson correlation (r)**.',
+'Compare means of 2 independent groups (numeric outcome) → **Welch\'s t-test**.',
+'Compare means of 3+ groups → **Welch\'s ANOVA**, then pairwise Welch t-tests (Holm-adjusted p).',
+'Association between two categorical variables → **Chi-square**.']},
+{t:'Exposure + outcome = analysis',s:'Lecture 14',l:[
+'Continuous → continuous: **correlation or linear regression**.',
+'Categorical (2 groups) → continuous: **t-test or linear regression**.',
+'Categorical (3+ groups) → continuous: **ANOVA or linear regression**.',
+'Continuous → categorical: **logistic regression**.',
+'Categorical → categorical: **chi-square or logistic regression**.',
+'Table 2, binary outcome + numeric predictor: Welch t-test comparing the predictor\'s mean between the two outcome groups (mean activity: no 231.7 vs yes 128.9 min/week).',
+'Ordinal (Likert) variables are often treated as categorical → chi-square.']},
+{t:'Short answer: Beta vs OR',s:'Practice',l:[
+'**Beta (linear):** expected difference in the **mean** of a numeric outcome per 1-unit increase (or vs the reference group), holding other variables constant.',
+'Beta no-association value = **0**. In Figure 1: point + 95% CI; CI crossing 0 → not significant.',
+'**OR (logistic):** OR = e^β = change in the **odds** of a yes/no outcome per 1-unit increase (or vs reference).',
+'OR no-association value = **1**; >1 higher odds, <1 lower odds. In Figure 1: CI crossing 1 → not significant.',
+'Key difference: Beta = **additive** difference in a mean; OR = **ratio** of odds.']},
+{t:'Short answer: attenuation vs reversal',s:'Practice',l:[
+'**Attenuated:** unmarried vs married & hypertension: OR 0.76 (0.70–0.83) → 1.03 (0.94–1.12) after age + sex.',
+'CI now includes 1 → the association was explained by age and sex.',
+'**Reversed:** current smoking & 20-year mortality in women: OR 0.86 (0.66–1.12) → 1.53 (1.08–2.16) after age.',
+'Older women smoked less but died more → age hid smoking\'s harm (confounding).',
+'Lesson: crude associations can mislead; adjustment can shrink, erase or flip them.']},
+{t:'Limitations to name',s:'Lecture 19',l:[
+'**Timing:** cross-sectional (exposure + outcome measured together) → can\'t tell which came first, no causation.',
+'**Measurement:** self-reported; a self-rating isn\'t a diagnosis.',
+'**Population/precision:** unweighted estimates describe only the respondents analyzed, not all Californians.',
+'Model CIs ignore CHIS\'s complex survey design; narrow CIs can\'t fix confounding or measurement error.',
+'Placement: Tables 1–3 in the body near first mention (titles, units, denominators, reference categories); Figure 1 in Results; Part 6 bivariate plots in the appendix.']},
+{t:'Linear regression (numeric outcome)',s:'Regression',l:[
+'Numeric outcomes: blood pressure, BMI, cholesterol.',
+'**Numeric predictor:** coefficient = expected difference in the mean outcome per 1-unit increase, holding others constant (β = 2 for age → each year adds 2 units).',
+'**Categorical predictor:** coefficient = difference in mean outcome vs the reference group, holding others constant.']},
+{t:'Regression assumptions & limits',s:'Lecture 16',l:[
+'Linear: model captures the average pattern (roughly linear relationship).',
+'Linear: residuals have similar spread; observations independent.',
+'Linear: the **errors** (not the variables) are roughly bell-shaped.',
+'Logistic: clearly define the yes/no event; the reference category sets the comparison.',
+'Logistic: equal increases in a predictor have the same proportional association with the odds; independence.',
+'Logistic: watch for sparse outcomes (few "yes") and influential points.',
+'If assumptions fail → misleading associations, unreliable CIs/p-values, unstable estimates. Investigate and explain as a limitation.']},
+{t:'Comparative analysis by study design',s:'Ch 30.1',l:[
+'**Case-control:** first show cases and controls are similar except disease → odds ratios (different exposure histories?).',
+'**Cohort:** first show exposed and unexposed are similar except exposure → rate ratios (different incidence?).',
+'**Experimental:** first show intervention and control groups are similar → efficacy tests (different outcomes?).',
+'**Parameter** = true value for the whole population (μ, σ). **Statistic** = value measured in a sample (x̄, s).',
+'Inferential statistics use sample statistics to draw conclusions about population parameters.']},
+{t:'Interpreting p-values',s:'Ch 30.4',l:[
+'**p-value:** probability of a result at least this extreme **if H₀ were true**. Very small p → unlikely to be chance alone.',
+'**α:** the cutoff, usually 0.05 (sometimes 0.01). p < α → significant, reject H₀. p ≥ α → fail to reject.',
+'**Type I error:** false positive (difference concluded when H₀ is true). Happens α of the time (5% at 0.05).',
+'α = 0.01 lowers that risk but makes rejecting harder; α = 0.10 raises it (1 in 10).',
+'Two-sided p: Hₐ is just "different" in either direction (standard). One-sided specifies a direction.']},
+{t:'R functions in the workflow',s:'No code on exam',l:[
+'`%>%` / `|>` pipe: sends one step\'s output into the next = "then".',
+'`select()`: chooses **columns** (variables).',
+'`filter()`: keeps **rows** meeting conditions (inclusion criteria, drop missing, subset).',
+'`mutate()`: creates or changes variables (recode, collapse categories, derived variables).',
+'`factor()`: makes a variable categorical and sets levels/labels; **first level = reference**.',
+'`tbl_summary()`: formatted summary tables (Table 1): n (%) categorical; mean (SD) or median (IQR) numeric.',
+'Regression output: linear → Betas; logistic → ORs (exponentiated).']},
+{t:'R basics',s:'Lectures 11–14',l:[
+'R does the calculations; RStudio is the workspace; Posit Cloud runs RStudio in a browser.',
+'`<-` stores a result under a name (right side gets the left name). R is **case-sensitive**.',
+'`library()` loads a package: tidyverse (read/prepare data), gtsummary (summary tables), janitor (tabyl).',
+'`read_csv()` reads data; `glimpse()` shows structure (1 row = 1 response, 1 column = 1 variable).',
+'`tabyl()` = counts and proportions.',
+'`ggplot()`: geom_histogram (one numeric), geom_boxplot (numeric by group), geom_bar (categorical counts), geom_point (scatterplot).']},
+{t:'Rejecting the null',s:'Ch 30.3',l:[
+'Two decisions: **reject H₀** (different) or **fail to reject H₀** (no evidence they\'re different).',
+'Failing to reject is **never proof they\'re the same**.',
+'Samples from the same population still differ a bit by chance.',
+'Convention: the most extreme 5% of chance results count as "extreme" → 5% of samples look significant by chance.',
+'A test asks: is the difference so big it would be in that extreme 5% if both groups came from the same population?']},
+{t:'Measures of association',s:'Ch 30.5',l:[
+'Correlation → aggregate (ecological) studies. **OR** → case-control. **Rate ratio (RR)** → cohort.',
+'OR/RR come from 2×2 tables → both variables must be binary first (recode to 1/0).',
+'Choose cutoffs for scientific/social reasons (agree vs disagree, age 18), **not** to get significance.',
+'Always state the reference group ("males vs females [ref]").',
+'A 3-level variable (never/former/current smoker) → **two** 2×2 tables, each vs the reference (never).',
+'95% CI for OR/RR **contains 1** → no significant association.']},
+{t:'Parametric vs nonparametric',s:'Ch 30.8',l:[
+'**Parametric:** assumes a distribution (usually ~normal) and often equal variances; for normal-ish ratio/interval data.',
+'Parametric is **more powerful** → preferred when assumptions fit.',
+'**Nonparametric:** no distribution assumptions; for ordinal, categorical, or skewed/non-normal numeric data.']},
+{t:'Comparing a statistic to a set value',s:'Ch 30.9',l:[
+'**One-sample t-test:** sample mean vs a chosen value (mean age vs university\'s 21).',
+'**Binomial test:** a proportion vs a chosen value.',
+'**Chi-square goodness-of-fit:** nominal proportions vs chosen values.',
+'21 **inside** the sample\'s 95% CI → p > .05 → fail to reject (representative). **Outside** → p < .05 → different.']},
+{t:'Comparing independent groups',s:'Ch 30.10',l:[
+'Independent = nobody belongs to more than one group.',
+'Ratio/interval (normal): 2 groups → **two-sample t-test**; 3+ → **one-way ANOVA (F)**.',
+'Ordinal/skewed: 2 groups → **Mann-Whitney U = Wilcoxon rank-sum** (medians); 3+ → **Kruskal-Wallis H**.',
+'Binomial: **Fisher\'s exact** or chi-square. Nominal: **chi-square test of independence** (Yates correction for small samples).',
+'**Test statistic:** computed from the data (t, F); bigger → smaller p.',
+'**Degrees of freedom (df):** number of values free to vary; used with the test statistic to get p.']},
+{t:'ANOVA family',s:'Ch 30.11',l:[
+'**One-way ANOVA:** mean of 1 numeric variable across 3+ groups defined by 1 nominal variable.',
+'**Post hoc** tests compare pairs after a significant overall (omnibus) test. Tukey checks every pair: 3 groups → 3 pairs; 4 → 6.',
+'**Two-way (factorial) ANOVA:** groups defined by 2 nominal variables (sex × smoking status = 6 groups).',
+'Assumptions: independent groups, ~normal outcome, no big outliers, equal variances (**Levene\'s test**).',
+'If they fail: Welch\'s ANOVA (unequal variances) or Kruskal-Wallis (non-normal).']},
+{t:'Correlation',s:'Ch 30.12',l:[
+'2 ratio/interval → **Pearson\'s r**. 2 ordinal → **Spearman\'s rho (ρ)**, Kendall\'s tau (τ).',
+'2 binomial → phi (φ). 2 categorical → Cramér\'s V. numeric + nominal → eta (η). numeric + binomial → point-biserial r.',
+'r runs −1 to +1: sign = direction, closeness to ±1 = strength. Not causation.',
+'Know Pearson and Spearman well; the rest are mostly recognition.']},
+{t:'Paired data',s:'Ch 30.13',l:[
+'Paired = same people measured twice (before/after) or matched pairs (siblings).',
+'Ratio/interval: 2 time points → **paired t-test**; 3+ → **repeated-measures ANOVA**.',
+'Ordinal: 2 → **Wilcoxon signed-rank**; 3+ → **Friedman**.',
+'Binomial/nominal: 2 → **McNemar**; 3+ → **Cochran\'s Q**.',
+'Example: weight change after exercise program → paired t (p < .05 lost weight); "mile under 10 min" yes/no → McNemar.',
+'Memory trick: **signed-rank = paired; rank-sum = independent**.']},
+{t:'Adjustment can shrink or reverse',s:'Bivariate vs multivariable',l:[
+'**Bivariate:** one predictor + one outcome, unadjusted (crude).',
+'**Multivariable:** several predictors; each estimate adjusted for the others.',
+'**Attenuation:** shrinks toward the null, maybe to non-significance (marriage & hypertension 0.76 → 1.03).',
+'**Reversal:** flips direction (smoking & mortality 0.86 → 1.53, confounding by age).']},
+{t:'Regression modeling',s:'Ch 31.1',l:[
+'Relates one or more independent (predictor) variables to one dependent (outcome) variable.',
+'With several predictors, each effect is estimated **holding the others constant**.',
+'Linear → ratio/interval outcome. Logistic → binomial outcome.',
+'7 steps: (1) one outcome (2) model type (3) predictors (4) check assumptions (5) variable-selection method (6) check problems (autocorrelation, multicollinearity) (7) interpret + report.']},
+{t:'Simple linear regression',s:'Ch 31.2',l:[
+'One numeric predictor + one numeric outcome; scatterplot + best-fit line.',
+'**OLS** finds the line minimizing the sum of squared residuals. Residual = observed − predicted (BMI 24: predicted 180, observed 195 → 15).',
+'**β** = slope (change in outcome per 1-unit increase). **Constant** = y-intercept.',
+'Equation: **ŷ = constant + β·x**.',
+'**r²** (0–1) = share of outcome variation explained; closer to 1 = better fit.']},
+{t:'Simple logistic regression',s:'Ch 31.3',l:[
+'Predicts the probability of a binary outcome (case = 1/control = 0; yes = 1/no = 0).',
+'p = probability; odds = p/(1 − p); model outcome = **logit** = ln(p/(1 − p)) = log-odds.',
+'Fitted by **maximum likelihood estimation (MLE)**, not least squares.',
+'β = difference in log-odds. **OR = e^β** = change in odds per 1-unit increase.',
+'Example: sex (female = 0, male = 1) → OR compares males\' odds to females\'.']},
+{t:'Dummy variables',s:'Ch 31.4',l:[
+'Regression predictors must be numeric.',
+'Nominal variable with n categories → **n − 1** dummies (0/1); left-out category = **reference** (4 → 3; 9 → 8).',
+'Numeric variables can be cut into categories and dummy-coded to get an OR per level.',
+'R does this automatically for factors; the first level is the reference.']},
+{t:'Confounding & effect modification',s:'Ch 31.5',l:[
+'**Third variable:** linked to both exposure and outcome; can make associations look stronger or weaker.',
+'**Confounder:** associated with both exposure and outcome, not on the causal pathway, distorts the relationship.',
+'Example: inactivity & heart attack crude OR 4; OR 2 in young and 2 in older adults → age confounds. Report **age-adjusted OR = 2** (Mantel-Haenszel).',
+'**Effect modifier:** groups with genuinely different associations (OR 1 in one, 5 in another) → **report each group separately**.']},
+{t:'Multiple regression',s:'Ch 31.6',l:[
+'Multiple linear: 2+ numeric/nominal predictors → 1 numeric outcome. Multiple logistic: → 1 binary outcome.',
+'Discriminant analysis: 2+ predictors → 1 nominal outcome. Canonical: 2+ → 2+ outcomes.',
+'Assumption: linear relationships with reasonably independent errors.',
+'**No multicollinearity:** check **VIF < 10** (VIF ≥ 1 always); tolerance = 1/VIF, not near 0.',
+'**No autocorrelation** (values not influenced by neighbors, e.g. over time); residuals ~normal with similar spread.']},
+{t:'Causal analysis',s:'Ch 31.7',l:[
+'**Association** = a relationship; **causation** = exposure directly causes the outcome.',
+'An association can be due to **chance, confounding or bias** (spurious associations, artifacts).',
+'**Temporality** (exposure before outcome) is necessary but not sufficient.',
+'**Bradford Hill criteria** (none required; more met = stronger case): temporality, strength, dose-response, cessation, specificity, plausibility, consistency, coherence, experimentation, alternative explanations ruled out.']},
+{t:'Survival analysis',s:'Ch 31.8',l:[
+'Time from a start point (enrollment, diagnosis) to an event (death, discharge).',
+'Cumulative probability (event by end of a period) vs conditional probability P(B|A) (surviving to 95 given you reached 90).',
+'Summaries: median survival; 1- and 5-year survival.',
+'**Kaplan-Meier plot** = cumulative survival over time. **Log-rank test** = compares groups.',
+'**Hazard ratio** from **Cox proportional hazards regression**.',
+'**Lead-time bias:** earlier detection makes survival look longer without delaying death.']},
+{t:'Cautions',s:'Ch 31.9',l:[
+'Few studies need regression.',
+'Easy software doesn\'t replace knowing when a method fits, its assumptions, running and interpreting it, missing data, sensitivity analyses.',
+'Use advanced methods only when the question needs them; **consult a statistician**.']},
+{t:'Outlining a manuscript',s:'Ch 35.1',l:[
+'**IMRaD** = Introduction, Methods, Results and Discussion. Outline to paragraph level to track progress and prevent gaps.',
+'Abstract: summary of the article. Introduction: essential background + objectives (hypotheses for experiments).',
+'Methods: design; person/place/time; sample size, selection, recruitment, eligibility; data collection + bias control; stats + variable definitions; ethics.',
+'Results: study population (flow diagram if useful) + results in tables/figures.',
+'Discussion: key findings, comparison with other studies, strengths/limitations, implications.']},
+{t:'Reporting checklists',s:'Ch 35.7 · recognition level',l:[
+'**STROBE:** observational (cross-sectional, case-control, cohort). Your CHIS project = STROBE.',
+'**CONSORT:** randomized controlled trials (SPIRIT for protocols).',
+'**PRISMA:** systematic reviews/meta-analyses of interventions (MOOSE for observational).',
+'COREQ/SRQR qualitative · CARE case reports · STARD diagnostic accuracy · TRIPOD prediction models.',
+'SQUIRE quality improvement · CHEERS economic evaluations · TREND nonrandomized designs.']},
+{t:'Clarifying the storyline',s:'Ch 37.1',l:[
+'A strong report conveys **one key message**; every section, paragraph and sentence supports it.',
+'**Précis:** 1–2 sentence summary of the key finding, usually **≤ 35 words**.',
+'Edit toward: a précis (the story), an abstract (all of it in one paragraph), a manuscript with a cohesive plot.',
+'Checklist: one-sentence plot? Title = key message? Intro asks the main question? Methods show how the design answers it? Results answer it? Discussion says what it means?']},
+{t:'One paper, one story',s:'Ch 37.2',l:[
+'Failure 1: many observations, no key message → pick one storyline, cut the rest.',
+'Failure 2: two+ stories told incompletely → write two focused papers.',
+'**Salami (fragmentary) publication:** slicing one finding into several similar papers to publish more.',
+'Problems: dilutes the literature, no paper is complete; many editors treat it as **research misconduct**.',
+'Splitting genuinely different questions into separate papers is fine.']},
+{t:'Test details your course uses',s:'Which test?',l:[
+'**Correlation:** direction (positive/negative/none) and strength of a **linear** association; not causation; check a scatterplot for pattern and outliers.',
+'**Welch\'s t-test:** 2 independent groups, **allows unequal variances** (mean BMI smokers vs non-smokers).',
+'**ANOVA:** says **at least one** group differs, not which; follow with pairwise Welch t-tests and the **Holm-adjusted p**.',
+'**Chi-square:** compares **observed vs expected counts** in a contingency table.']},
+{t:'Assumptions & details',s:'Lecture 14',l:[
+'Check: independence, distribution shape (normality), similar variances, linearity.',
+'If not met: transform, use a nonparametric test, or use a different model.',
+'Welch t-test: no equal-variance requirement; report both means, the mean difference + 95% CI, and p. Group order follows factor order.',
+'ANOVA avoids running many t-tests (which raises Type I error).',
+'Table 2 keeps the overall ANOVA p; pairwise Welch t-tests with Holm-adjusted p are reported separately.',
+'"Adjusted" here = multiple-comparison (Holm) adjustment, **not** confounder adjustment in regression.']},
+];
+const flTot=()=>FLAG.reduce((a,f)=>a+f.l.length,0);
+const flDone=i=>FLAG[i].l.filter((_,j)=>ST.fl[i+'.'+j]).length;
+const flMd=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+function rFlag(){ST.fl=ST.fl||{};const tot=flTot(),dn=Object.keys(ST.fl).filter(k=>ST.fl[k]).length,pct=Math.round(dn/tot*100),hide=ST.flHide;
+ const itemsDone=FLAG.filter((f,i)=>flDone(i)===f.l.length).length;
+ return `<section class="band"><h1>My flagged notes</h1><p class="why">Everything from your 36 flagged review items. Check off each line once it's in your notes.</p>
+ <div class="card flsum"><div class="flbig"><b>${pct}%</b><small>${dn} of ${tot} lines · ${itemsDone} of ${FLAG.length} items done</small></div><div class="flbar"><i style="width:${pct}%"></i></div>
+ <div class="row"><button class="btn ghost" id="flHide">${hide?'Show finished items':'Hide finished items'}</button><button class="btn ghost" id="flNext">Jump to next unchecked</button><button class="btn ghost" id="flReset">Reset</button></div>
+ <div class="fldots">${FLAG.map((f,i)=>{const d=flDone(i),n=f.l.length;return `<a href="#fl${i}" class="${d===n?'full':d?'part':''}" title="${esc(f.t)}">${i+1}</a>`}).join('')}</div></div>
+ ${FLAG.map((f,i)=>{const d=flDone(i),n=f.l.length;if(hide&&d===n)return '';return `<div class="card flitem ${d===n?'fldone':''}" id="fl${i}"><div class="flh"><h2><span class="fln">${i+1}</span>${esc(f.t)} <small>${esc(f.s)}</small></h2><span class="flc">${d}/${n}</span></div>
+ <div class="flbar flsm"><i style="width:${d/n*100}%"></i></div>
+ <ul class="tasks fll">${f.l.map((t,j)=>`<li class="${ST.fl[i+'.'+j]?'done':''}"><label class="chk"><input type="checkbox" data-fl="${i}.${j}" ${ST.fl[i+'.'+j]?'checked':''}><span>${flMd(t)}</span></label></li>`).join('')}</ul>
+ <div class="row"><button class="btn ghost" data-flall="${i}">${d===n?'Uncheck all':'Check all'}</button></div></div>`}).join('')}</section>`}
+function bindFlag(){document.querySelectorAll('[data-fl]').forEach(c=>c.onchange=()=>{ST.fl[c.dataset.fl]=c.checked?1:0;save();const y=scrollY;render();scrollTo(0,y)});
+ document.querySelectorAll('[data-flall]').forEach(b=>b.onclick=()=>{const i=+b.dataset.flall,all=flDone(i)===FLAG[i].l.length;FLAG[i].l.forEach((_,j)=>ST.fl[i+'.'+j]=all?0:1);save();const y=scrollY;render();scrollTo(0,y)});
+ $('#flHide').onclick=()=>{ST.flHide=!ST.flHide;save();render()};
+ $('#flReset').onclick=()=>{if(confirm('Uncheck every line?')){ST.fl={};save();render()}};
+ $('#flNext').onclick=()=>{for(let i=0;i<FLAG.length;i++)for(let j=0;j<FLAG[i].l.length;j++)if(!ST.fl[i+'.'+j]){const el=document.getElementById('fl'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}toast('All done! 🎉')};
+ document.querySelectorAll('.fldots a').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else{ST.flHide=false;save();render();setTimeout(()=>document.querySelector(a.getAttribute('href'))?.scrollIntoView({block:'start'}),50)}})}
+
 /* ================= PH FINALS PREP: app ================= */
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=s=>String(s);
@@ -1708,7 +1951,7 @@ const PLAN=[
  {c:'ph2',k:'quiz',ts:['epi','htn','disp','mh','fp','pc','imm','sud'],n:20},
  {c:'ph2',k:'mock'},{c:'ph2',k:'weak'},
  {c:'ph2',k:'notecard',x:'Finalize and print/write your one-page summary sheet'},
- {c:'ph45',k:'learn',t:'rfun'},{c:'ph45',k:'cards',ts:S1}]],
+ {c:'ph45',k:'learn',t:'rfun'},{c:'ph45',k:'cards',ts:['vtyp','rfun']}]],
 ['2026-12-08','PH50 final (8:00 am) + light PH45','PH50 final 8:00–10:59 am: 92 questions, just under 2 minutes each. Evening (optional, light): PH45 describing data.',[
  {c:'ph2',k:'cards',ts:['epi','htn','disp','mh','fp','pc','imm','sud','dm','resp','ca','cvd','dsp','adh','sti','dem']},
  {c:'ph2',k:'do',x:'Bring your one-sided summary page; go take the PH50 final'},
@@ -1720,7 +1963,7 @@ const PLAN=[
  {c:'ph45',k:'learn',t:'ci'},{c:'ph45',k:'learn',t:'hyp'},{c:'ph45',k:'gen',g:['orsig','coefsig'],n:8,x:'CI vs 0 or 1'},
  {c:'ph45',k:'learn',t:'test'},{c:'ph45',k:'gen',g:['which'],n:12,x:'Which test? trainer'},
  {c:'ph45',k:'sa',ts:['proc','test','hyp','vtyp','vari','rfun']},{c:'ph45',k:'notecard',x:'Start your 3×5 note card draft'},
- {c:'ph45',k:'read',ch:30}]],
+ {c:'ph45',k:'read',ch:30},{c:'ph45',k:'cards',ts:['proc','clean']}]],
 ['2026-12-10','PH45 day 2: models + mock','Regression, odds ratios, Figure 1, confounding, manuscript sections. Then a full mock and finish the note card.',[
  {c:'ph45',k:'learn',t:'reg'},{c:'ph45',k:'learn',t:'or'},{c:'ph45',k:'gen',g:['orint','pp','flip'],n:10,x:'OR + percentage points'},
  {c:'ph45',k:'learn',t:'conf'},{c:'ph45',k:'learn',t:'ms'},{c:'ph45',k:'quiz',ts:S3,n:15},
@@ -1753,7 +1996,7 @@ function saveFile(name,t){try{const f=new File([t],name,{type:'text/plain'});if(
  const u=URL.createObjectURL(new Blob([t],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
 /* ---------- routing ---------- */
-const VIEWS=['daily','learn','practice','cards','card','progress'];
+const VIEWS=['daily','learn','practice','cards','card','flag','progress'];
 let view='daily',sub=null,session=null,deck=null,launchedFrom=null;
 let day=PLAN.find(p=>p.d===TODAY)?TODAY:(TODAY<PLAN[0].d?PLAN[0].d:PLAN[PLAN.length-1].d);
 function go(v,s=null){view=v;sub=s;history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
@@ -2012,7 +2255,7 @@ function bindProgress(){bindCourse();document.querySelectorAll('[data-fgo]').for
 
 /* ---------- render ---------- */
 function render(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));$('#count').innerHTML=countHTML();memBar(false);
- const R={daily:rDaily,learn:rLearn,practice:rPractice,cards:rCards,card:rCard,progress:rProgress},B={daily:bindDaily,learn:bindLearn,practice:bindPractice,cards:bindCards,card:bindCard,progress:bindProgress};
+ const R={daily:rDaily,learn:rLearn,practice:rPractice,cards:rCards,card:rCard,flag:rFlag,progress:rProgress},B={daily:bindDaily,learn:bindLearn,practice:bindPractice,cards:bindCards,card:bindCard,flag:bindFlag,progress:bindProgress};
  $('#main').innerHTML=R[view]();B[view]()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 const h0=location.hash.slice(1);if(VIEWS.includes(h0))view=h0;
